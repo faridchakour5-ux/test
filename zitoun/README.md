@@ -18,7 +18,7 @@ Tout est dans le code, en clair, avec des **exemples fictifs**:
 - `src/domain/pricing.ts`: paliers de remise, seuil de livraison offerte (`FREE_DELIVERY_FROM`), plafond par commande.
 - `src/config/shop.ts`: nom de la boutique, langue du message envoyé au vendeur.
 - **Numéro WhatsApp du vendeur**: jamais écrit dans le code. Il vient du secret GitHub `ZITOUN_SELLER_WHATSAPP` (chiffres seulement, avec l'indicatif, ex. `212612345678`) au moment de la construction. Sans lui, l'application le dit clairement au client.
-- Textes: `src/i18n/locales/fr.ts` et `ar.ts` (l'arabe est à faire relire par une personne dont c'est la langue).
+- Textes: `src/i18n/locales/fr.ts`, `ar.ts` et `en.ts` (l'arabe et l'anglais sont à faire relire par une personne dont c'est la langue).
 
 ## Essayer dans le navigateur (lien)
 Le workflow **Zitoun site web** publie une version de **démonstration** sur GitHub Pages: `https://faridchakour5-ux.github.io/test/`. À activer une seule fois: GitHub → Settings → Pages → Source = « GitHub Actions ». Ensuite, chaque modification de `zitoun/` met le site à jour. **Installable comme une application (PWA)**: sur Chrome (Android ou ordinateur), le bouton « Installer l'application » de l'accueil (ou les 3 points → « Installer l'application ») ajoute Zitoun à l'écran d'accueil, en plein écran, avec son icône, et il s'ouvre même sans réseau après une première visite. Sur iPhone: Safari → Partager → « Sur l'écran d'accueil ». En démonstration, une pastille « Démo » s'affiche et la commande s'arrête au message qui serait envoyé au vendeur (rien n'est envoyé). Un dépôt n'a qu'UN site Pages: publier la politique de confidentialité de Kalam le remplacerait (et inversement).

@@ -21,10 +21,16 @@ const jobs = [
   { out: 'assets/android-icon-monochrome.png', w: 432, h: 432, bg: null, html: centered(432, 432, mark(250, { mono: true })) },
   { out: 'assets/splash-icon.png', w: 1024, h: 1024, bg: null, html: centered(1024, 1024, mark(560)) },
   { out: 'assets/favicon.png', w: 48, h: 48, bg: CREAM, html: centered(48, 48, mark(36)) },
+  // Application web installable (PWA): icônes « any », « maskable » (le système peut rogner en rond: logo dans les 60 % du centre) et iOS.
+  { out: 'public/icons/icon-192.png', w: 192, h: 192, bg: CREAM, html: centered(192, 192, mark(130)) },
+  { out: 'public/icons/icon-512.png', w: 512, h: 512, bg: CREAM, html: centered(512, 512, mark(350)) },
+  { out: 'public/icons/maskable-512.png', w: 512, h: 512, bg: CREAM, html: centered(512, 512, mark(290)) },
+  { out: 'public/icons/apple-touch-icon.png', w: 180, h: 180, bg: CREAM, html: centered(180, 180, mark(124)) },
 ];
 
 (async () => {
   mkdirSync('assets', { recursive: true });
+  mkdirSync('public/icons', { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   for (const j of jobs) {
     const page = await browser.newPage({ viewport: { width: j.w, height: j.h } });

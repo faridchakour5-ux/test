@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Button } from '../components/Button';
+import { InstallButton } from '../components/InstallButton';
 import { Logo, OliveBranch, ReceiptIcon, SlidersIcon } from '../components/Icons';
 import { Screen } from '../components/Screen';
 import { ZText } from '../components/ZText';
@@ -52,6 +53,7 @@ export function HomeScreen({ cartLiters, onOrder, onResume, onOrders, onSettings
           <ZText variant="small">{t('deliveryLine')}</ZText>
           <ZText variant="small">{tf('freeFrom', { amount: formatMoney(FREE_DELIVERY_FROM, lang) })}</ZText>
         </View>
+        <InstallButton />
       </View>
     </Screen>
   );

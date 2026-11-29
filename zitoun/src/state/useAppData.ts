@@ -3,7 +3,7 @@ import { I18nManager } from 'react-native';
 import { CartLine, Customer, addLine, removeLine, setLineCount } from '../domain/order';
 import { isRtl, Lang } from '../i18n/strings';
 import { PaletteId } from '../theme/palettes';
-import { TextSize } from '../theme/ThemeProvider';
+import { TextSize, Appearance } from '../theme/ThemeProvider';
 import { AppData, MAX_ORDERS_KEPT, PlacedOrder, defaultData } from './data';
 import { loadData, saveData } from './storage';
 
@@ -49,6 +49,7 @@ export function useAppData() {
     setLang: useCallback((lang: Lang) => { prepareDirection(lang); patch({ lang }); }, [patch]),
     setPalette: useCallback((palette: PaletteId) => patch({ palette }), [patch]),
     setTextSize: useCallback((textSize: TextSize) => patch({ textSize }), [patch]),
+    setAppearance: useCallback((appearance: Appearance) => patch({ appearance }), [patch]),
     addToCart: useCallback((line: CartLine) => patch((d) => ({ cart: addLine(d.cart, line) })), [patch]),
     setLineCount: useCallback((index: number, count: number) => patch((d) => ({ cart: setLineCount(d.cart, index, count) })), [patch]),
     removeLine: useCallback((index: number) => patch((d) => ({ cart: removeLine(d.cart, index) })), [patch]),

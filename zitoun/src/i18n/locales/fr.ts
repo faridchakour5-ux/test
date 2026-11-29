@@ -99,6 +99,10 @@ export const fr = {
 
   langTitle: 'Langue',
   colors: 'Couleurs',
+  bgTitle: 'Fond',
+  bgLight: 'Crème',
+  bgDark: 'Sombre',
+  bgSystem: 'Comme le téléphone',
   textSizeTitle: 'Taille du texte',
   sizeNormal: 'Normal',
   sizeLarge: 'Grand',

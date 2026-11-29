@@ -22,7 +22,7 @@ export const PALETTE_DICTIONARY: Record<PaletteId, PaletteEntry> = {
   majorelle: {
     name: { fr: 'Bleu Majorelle', ar: 'أزرق ماجوريل', en: 'Majorelle Blue' },
     mood: { fr: 'Bleu profond et jaune: franc, moderne', ar: 'أزرق عميق وأصفر: واضح وعصري', en: 'Deep blue and yellow: bold, modern' },
-    light: { background: '#F5F7FD', surface: '#FFFFFF', surfaceAlt: '#E6ECFA', text: '#121B3A', textMuted: '#4A5578', primary: '#2A3DB5', onPrimary: '#FFFFFF', accent: '#F2C230', onAccent: '#2B2200', border: '#D5DCF2', ...STATUS_LIGHT },
+    light: { background: '#F7F4EA', surface: '#FFFFFF', surfaceAlt: '#E6ECFA', text: '#121B3A', textMuted: '#4A5578', primary: '#2A3DB5', onPrimary: '#FFFFFF', accent: '#F2C230', onAccent: '#2B2200', border: '#D5DCF2', ...STATUS_LIGHT },
     dark: { background: '#0B1024', surface: '#141B38', surfaceAlt: '#1C2547', text: '#EEF1FF', textMuted: '#AEB8E0', primary: '#8FA0FF', onPrimary: '#0B1024', accent: '#F2C230', onAccent: '#241C00', border: '#2E3966', ...STATUS_DARK },
   },
   terre: {
@@ -34,20 +34,20 @@ export const PALETTE_DICTIONARY: Record<PaletteId, PaletteEntry> = {
   menthe: {
     name: { fr: 'Thé à la menthe', ar: 'أتاي بالنعناع', en: 'Mint Tea' },
     mood: { fr: 'Vert menthe et safran: frais, apaisant', ar: 'أخضر نعناعي وزعفراني: منعش ومريح', en: 'Mint green and saffron: fresh, soothing' },
-    light: { background: '#F1F8F4', surface: '#FFFFFF', surfaceAlt: '#DDEFE5', text: '#10291E', textMuted: '#44604F', primary: '#136B4A', onPrimary: '#FFFFFF', accent: '#F0B33C', onAccent: '#2A1E02', border: '#CFE3D8', ...STATUS_LIGHT },
+    light: { background: '#F6F4E8', surface: '#FFFFFF', surfaceAlt: '#DDEFE5', text: '#10291E', textMuted: '#44604F', primary: '#136B4A', onPrimary: '#FFFFFF', accent: '#F0B33C', onAccent: '#2A1E02', border: '#CFE3D8', ...STATUS_LIGHT },
     dark: { background: '#08170F', surface: '#10261A', surfaceAlt: '#173324', text: '#E8F8EF', textMuted: '#A3C7B2', primary: '#5FD6A0', onPrimary: '#08170F', accent: '#F0B33C', onAccent: '#1F1602', border: '#2A4A39', ...STATUS_DARK },
   },
   rose: {
     name: { fr: 'Rose de Kelâat M\'Gouna', ar: 'ورد قلعة مكونة', en: 'Kelaat M\'Gouna Rose' },
     mood: { fr: 'Rose et or: doux, cadeau', ar: 'وردي وذهبي: لطيف ومناسب للهدايا', en: 'Rose and gold: soft, a gift' },
-    light: { background: '#FFF5F7', surface: '#FFFFFF', surfaceAlt: '#FBE1E7', text: '#35121C', textMuted: '#7A4755', primary: '#A2234B', onPrimary: '#FFFFFF', accent: '#D9A441', onAccent: '#2B1C03', border: '#F0CFD8', ...STATUS_LIGHT },
+    light: { background: '#FCF4EE', surface: '#FFFFFF', surfaceAlt: '#FBE1E7', text: '#35121C', textMuted: '#7A4755', primary: '#A2234B', onPrimary: '#FFFFFF', accent: '#D9A441', onAccent: '#2B1C03', border: '#F0CFD8', ...STATUS_LIGHT },
     dark: { background: '#1E0C12', surface: '#2B141C', surfaceAlt: '#381B25', text: '#FFEAF0', textMuted: '#DDB2C0', primary: '#FF8FB0', onPrimary: '#1E0C12', accent: '#D9A441', onAccent: '#1F1503', border: '#4E2A37', ...STATUS_DARK },
   },
   // Pensée pour le daltonisme: bleu / orange (palette Okabe-Ito), jamais rouge contre vert.
   clair: {
     name: { fr: 'Vision claire (daltonisme)', ar: 'رؤية واضحة (عمى الألوان)', en: 'Clear vision (colour-blind)' },
     mood: { fr: 'Bleu et orange, contrastes forts', ar: 'أزرق وبرتقالي بتباين قوي', en: 'Blue and orange, strong contrast' },
-    light: { background: '#FAFAF7', surface: '#FFFFFF', surfaceAlt: '#EFEFE8', text: '#111111', textMuted: '#4D4D4D', primary: '#00669F', onPrimary: '#FFFFFF', accent: '#E69F00', onAccent: '#1A1100', border: '#D9D9D2', ...STATUS_LIGHT },
+    light: { background: '#FAF7EF', surface: '#FFFFFF', surfaceAlt: '#EFEFE8', text: '#111111', textMuted: '#4D4D4D', primary: '#00669F', onPrimary: '#FFFFFF', accent: '#E69F00', onAccent: '#1A1100', border: '#D9D9D2', ...STATUS_LIGHT },
     dark: { background: '#101114', surface: '#1B1D22', surfaceAlt: '#24272E', text: '#F5F5F5', textMuted: '#BDBDBD', primary: '#56B4E9', onPrimary: '#0B0C0F', accent: '#E69F00', onAccent: '#1A1100', border: '#3A3D45', ...STATUS_DARK },
   },
 };

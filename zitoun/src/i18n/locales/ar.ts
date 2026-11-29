@@ -101,6 +101,10 @@ export const ar: Record<StringKey, string> = {
 
   langTitle: 'اللغة',
   colors: 'الألوان',
+  bgTitle: 'الخلفية',
+  bgLight: 'كريمي',
+  bgDark: 'داكن',
+  bgSystem: 'مثل الهاتف',
   textSizeTitle: 'حجم النص',
   sizeNormal: 'عادي',
   sizeLarge: 'كبير',

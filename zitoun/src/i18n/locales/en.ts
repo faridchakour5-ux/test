@@ -101,6 +101,10 @@ export const en: Record<StringKey, string> = {
 
   langTitle: 'Language',
   colors: 'Colours',
+  bgTitle: 'Background',
+  bgLight: 'Cream',
+  bgDark: 'Dark',
+  bgSystem: 'Like the phone',
   textSizeTitle: 'Text size',
   sizeNormal: 'Normal',
   sizeLarge: 'Large',

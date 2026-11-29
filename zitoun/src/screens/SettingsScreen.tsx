@@ -7,16 +7,17 @@ import { LANGS, LANG_NAMES, Lang, isRtl } from '../i18n/strings';
 import { useLang } from '../i18n/LangContext';
 import { rowDirection } from '../i18n/layout';
 import { PALETTE_DICTIONARY, PALETTE_IDS, PaletteId } from '../theme/palettes';
-import { TEXT_SIZES, TextSize, useTheme } from '../theme/ThemeProvider';
+import { APPEARANCES, Appearance, TEXT_SIZES, TextSize, useTheme } from '../theme/ThemeProvider';
 
 interface Props {
-  palette: PaletteId; textSize: TextSize;
-  onBack: () => void; onLang: (l: Lang) => void; onPalette: (p: PaletteId) => void; onTextSize: (s: TextSize) => void;
+  palette: PaletteId; textSize: TextSize; appearance: Appearance;
+  onBack: () => void; onLang: (l: Lang) => void; onPalette: (p: PaletteId) => void; onTextSize: (s: TextSize) => void; onAppearance: (a: Appearance) => void;
 }
 
 const SIZE_LABEL = { normal: 'sizeNormal', large: 'sizeLarge', xlarge: 'sizeXLarge' } as const;
+const APPEARANCE_LABEL = { light: 'bgLight', dark: 'bgDark', system: 'bgSystem' } as const;
 
-export function SettingsScreen({ palette, textSize, onBack, onLang, onPalette, onTextSize }: Props) {
+export function SettingsScreen({ palette, textSize, appearance, onBack, onLang, onPalette, onTextSize, onAppearance }: Props) {
   const { colors, isDark, radius } = useTheme();
   const { lang, t } = useLang();
   const row = { flexDirection: rowDirection(lang), flexWrap: 'wrap', gap: 8 } as const;
@@ -28,6 +29,11 @@ export function SettingsScreen({ palette, textSize, onBack, onLang, onPalette, o
         <ZText variant="label">{t('langTitle')}</ZText>
         <View style={row}>{LANGS.map((l) => <Chip key={l} testID={`lang-${l}`} label={LANG_NAMES[l]} selected={l === lang} onPress={() => onLang(l)} />)}</View>
         {isRtl(lang) !== Boolean(I18nManager.isRTL) ? <ZText variant="small" accessibilityLiveRegion="polite">{t('restartRtl')}</ZText> : null}
+      </View>
+
+      <View style={{ gap: 12 }}>
+        <ZText variant="label">{t('bgTitle')}</ZText>
+        <View style={row}>{APPEARANCES.map((a) => <Chip key={a} testID={`bg-${a}`} label={t(APPEARANCE_LABEL[a])} selected={a === appearance} onPress={() => onAppearance(a)} />)}</View>
       </View>
 
       <View style={{ gap: 12 }}>

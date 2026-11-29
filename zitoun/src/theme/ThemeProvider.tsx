@@ -6,6 +6,13 @@ import { Palette } from './tokens';
 // Confort de lecture: taille du texte et des zones tactiles.
 export type TextSize = 'normal' | 'large' | 'xlarge';
 export const TEXT_SIZES: TextSize[] = ['normal', 'large', 'xlarge'];
+
+// Fond: crème (par défaut, même si le téléphone est en mode sombre), sombre, ou comme le téléphone.
+export type Appearance = 'light' | 'dark' | 'system';
+export const APPEARANCES: Appearance[] = ['light', 'dark', 'system'];
+export const DEFAULT_APPEARANCE: Appearance = 'light';
+export const resolveDark = (appearance: Appearance, systemScheme: string | null | undefined): boolean =>
+  appearance === 'dark' || (appearance === 'system' && systemScheme === 'dark');
 const SCALE: Record<TextSize, { fontScale: number; minTouch: number }> = {
   normal: { fontScale: 1, minTouch: 52 },
   large: { fontScale: 1.18, minTouch: 58 },
@@ -29,8 +36,8 @@ export function buildTheme(isDark: boolean, paletteId: PaletteId = DEFAULT_PALET
 
 const ThemeContext = createContext<Theme>(buildTheme(false));
 
-export function ThemeProvider({ paletteId = DEFAULT_PALETTE, textSize = 'normal', children }: { paletteId?: PaletteId; textSize?: TextSize; children: React.ReactNode }) {
-  const isDark = useColorScheme() === 'dark';
+export function ThemeProvider({ paletteId = DEFAULT_PALETTE, textSize = 'normal', appearance = DEFAULT_APPEARANCE, children }: { paletteId?: PaletteId; textSize?: TextSize; appearance?: Appearance; children: React.ReactNode }) {
+  const isDark = resolveDark(appearance, useColorScheme());
   const theme = useMemo(() => buildTheme(isDark, paletteId, textSize), [isDark, paletteId, textSize]);
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }

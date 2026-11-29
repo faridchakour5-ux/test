@@ -1,5 +1,5 @@
-import { buildTheme } from './ThemeProvider';
-import { PALETTE_DICTIONARY } from './palettes';
+import { PALETTE_DICTIONARY, PALETTE_IDS } from './palettes';
+import { DEFAULT_APPEARANCE, buildTheme, resolveDark } from './ThemeProvider';
 
 describe('buildTheme', () => {
   it('clair et sombre utilisent la bonne moitié de la palette', () => {
@@ -18,5 +18,25 @@ describe('buildTheme', () => {
   });
   it('taille inconnue: taille normale', () => {
     expect(buildTheme(false, 'olivier', 'enorme' as never).fontScale).toBe(1);
+  });
+});
+
+describe('fond crème ou sombre', () => {
+  it('par défaut: crème, même si le téléphone est en mode sombre', () => {
+    expect(DEFAULT_APPEARANCE).toBe('light');
+    expect(resolveDark(DEFAULT_APPEARANCE, 'dark')).toBe(false);
+  });
+  it('« Sombre » force le sombre; « Comme le téléphone » suit le téléphone', () => {
+    expect(resolveDark('dark', 'light')).toBe(true);
+    expect(resolveDark('system', 'dark')).toBe(true);
+    expect(resolveDark('system', 'light')).toBe(false);
+    expect(resolveDark('system', null)).toBe(false);
+  });
+  it('chaque palette claire a un fond chaud (crème / beige: plus de rouge que de bleu)', () => {
+    for (const id of PALETTE_IDS) {
+      const h = PALETTE_DICTIONARY[id].light.background;
+      const r = parseInt(h.slice(1, 3), 16); const b = parseInt(h.slice(5, 7), 16);
+      expect(`${id}:${r > b}`).toBe(`${id}:true`);
+    }
   });
 });

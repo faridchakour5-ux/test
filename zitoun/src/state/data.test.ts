@@ -6,12 +6,12 @@ describe('relecture de la sauvegarde', () => {
     for (const raw of [null, undefined, 5, 'x', [], true]) expect(normalizeData(raw, base)).toEqual(base);
   });
   it('champs invalides ignorés un par un (langue, palette, taille inconnues)', () => {
-    const d = normalizeData({ lang: 'xx', palette: 'rouge-vif', textSize: 'gigantesque', cart: 'non', orders: 12, customer: 'non' }, base);
+    const d = normalizeData({ lang: 'xx', palette: 'rouge-vif', textSize: 'gigantesque', appearance: 'noir', cart: 'non', orders: 12, customer: 'non' }, base);
     expect(d).toEqual(base);
   });
   it('champs valides conservés', () => {
-    const d = normalizeData({ lang: 'ar', palette: 'terre', textSize: 'large' }, base);
-    expect(d).toMatchObject({ lang: 'ar', palette: 'terre', textSize: 'large' });
+    const d = normalizeData({ lang: 'ar', palette: 'terre', textSize: 'large', appearance: 'system' }, base);
+    expect(d).toMatchObject({ lang: 'ar', palette: 'terre', textSize: 'large', appearance: 'system' });
   });
   it('lignes du panier: huile ou conditionnement disparus du catalogue, nombres absurdes ou lignes mal formées écartés; doublons fusionnés; plafonnées', () => {
     const lines = normalizeLines([

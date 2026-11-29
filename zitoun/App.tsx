@@ -29,7 +29,7 @@ export default function App({ clock = () => new Date() }: { clock?: () => Date }
   const app = useAppData();
   return (
     <SafeAreaProvider>
-      <ThemeProvider paletteId={app.data.palette} textSize={app.data.textSize}>
+      <ThemeProvider paletteId={app.data.palette} textSize={app.data.textSize} appearance={app.data.appearance}>
         <LangProvider lang={app.data.lang}>
           <Root app={app} clock={clock} />
         </LangProvider>
@@ -112,7 +112,7 @@ function Root({ app, clock }: { app: ReturnType<typeof useAppData>; clock: () =>
       screen = <OrdersScreen orders={data.orders} onBack={pop} onReorder={(o) => { app.reorder(o.lines); push({ name: 'cart' }); }} />;
       break;
     case 'settings':
-      screen = <SettingsScreen palette={data.palette} textSize={data.textSize} onBack={pop} onLang={app.setLang} onPalette={app.setPalette} onTextSize={app.setTextSize} />;
+      screen = <SettingsScreen palette={data.palette} textSize={data.textSize} appearance={data.appearance} onBack={pop} onLang={app.setLang} onPalette={app.setPalette} onTextSize={app.setTextSize} onAppearance={app.setAppearance} />;
       break;
     default:
       screen = <HomeScreen cartLiters={cartLiters(data.cart)} onOrder={() => push({ name: 'oils' })} onResume={() => push({ name: 'cart' })} onOrders={() => push({ name: 'orders' })} onSettings={() => push({ name: 'settings' })} onLang={app.setLang} />;

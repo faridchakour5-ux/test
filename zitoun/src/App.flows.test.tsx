@@ -258,11 +258,13 @@ describe('panier et navigation', () => {
     await press('open-settings');
     await press('palette-majorelle');
     await press('size-large');
+    expect(screen.getByTestId('bg-light').props.accessibilityState).toMatchObject({ selected: true });
+    await press('bg-dark');
     await press('lang-ar');
     expect(await screen.findByText(t('ar', 'settings'))).toBeTruthy();
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
     const saved = JSON.parse((await AsyncStorage.getItem(STORAGE_KEY)) as string);
-    expect(saved).toMatchObject({ lang: 'ar', palette: 'majorelle', textSize: 'large' });
+    expect(saved).toMatchObject({ lang: 'ar', palette: 'majorelle', textSize: 'large', appearance: 'dark' });
   });
 
   it('langue choisie dès l\'accueil (arabe, anglais), sauvegardée', async () => {

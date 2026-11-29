@@ -3,7 +3,7 @@ import { getOil, getPackaging } from '../domain/catalog';
 import { SLOTS, parseDay } from '../domain/delivery';
 import { Lang, LANGS, deviceLang } from '../i18n/strings';
 import { DEFAULT_PALETTE, PALETTE_IDS, PaletteId } from '../theme/palettes';
-import { TEXT_SIZES, TextSize } from '../theme/ThemeProvider';
+import { APPEARANCES, Appearance, DEFAULT_APPEARANCE, TEXT_SIZES, TextSize } from '../theme/ThemeProvider';
 
 // Commande envoyée (copie locale pour « Commander à nouveau »): on garde les lignes, pas les prix (le catalogue peut changer).
 export interface PlacedOrder { id: string; createdAt: string; lines: CartLine[]; liters: number; total: number; cityId: string; day: string }
@@ -12,6 +12,7 @@ export interface AppData {
   lang: Lang;
   palette: PaletteId;
   textSize: TextSize;
+  appearance: Appearance;
   cart: CartLine[];
   customer: Customer; // pré-rempli au prochain passage (nom, téléphone, ville, adresse): reste sur le téléphone
   orders: PlacedOrder[];
@@ -20,7 +21,7 @@ export interface AppData {
 export const MAX_ORDERS_KEPT = 30;
 export const STORAGE_KEY = 'zitoun:v1';
 
-export const defaultData = (): AppData => ({ lang: deviceLang(), palette: DEFAULT_PALETTE, textSize: 'normal', cart: [], customer: { ...EMPTY_CUSTOMER }, orders: [] });
+export const defaultData = (): AppData => ({ lang: deviceLang(), palette: DEFAULT_PALETTE, textSize: 'normal', appearance: DEFAULT_APPEARANCE, cart: [], customer: { ...EMPTY_CUSTOMER }, orders: [] });
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown, max = 300): string => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -62,6 +63,7 @@ export function normalizeData(raw: unknown, base: AppData = defaultData()): AppD
     lang: LANGS.includes(raw.lang as Lang) ? (raw.lang as Lang) : base.lang,
     palette: PALETTE_IDS.includes(raw.palette as PaletteId) ? (raw.palette as PaletteId) : base.palette,
     textSize: TEXT_SIZES.includes(raw.textSize as TextSize) ? (raw.textSize as TextSize) : base.textSize,
+    appearance: APPEARANCES.includes(raw.appearance as Appearance) ? (raw.appearance as Appearance) : base.appearance,
     cart: normalizeLines(raw.cart),
     // La date de livraison n'est jamais gardée d'un passage à l'autre (elle serait périmée).
     customer: { name: str(c.name, 60), phone: str(c.phone, 30), cityId: str(c.cityId, 40), address: str(c.address, 200), day: '', slot, note: '' },

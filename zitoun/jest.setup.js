@@ -4,3 +4,7 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 
 // Stockage local: faux module natif officiel.
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
+// Langue du téléphone fixée à « fr-MA » pour les tests: sinon l'app s'ouvrirait en anglais sur une machine réglée en anglais.
+const realResolved = Intl.DateTimeFormat.prototype.resolvedOptions;
+Intl.DateTimeFormat.prototype.resolvedOptions = function resolvedOptions() { return { ...realResolved.call(this), locale: 'fr-MA' }; };

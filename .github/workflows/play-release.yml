@@ -41,13 +41,11 @@ jobs:
     defaults:
       run:
         working-directory: kalam
+    # Les mots de passe de la clé ne sont donnés qu'aux étapes qui signent (jamais pendant « npm ci » ni les tests).
     env:
       KALAM_APP_ID: ${{ secrets.KALAM_APP_ID }}
       EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
       EAS_BUILD_PROFILE: production   # refuse la construction sans adresse HTTPS du serveur (app.config.js)
-      KALAM_KEYSTORE_PASSWORD: ${{ secrets.KALAM_KEYSTORE_PASSWORD }}
-      KALAM_KEY_ALIAS: ${{ secrets.KALAM_KEY_ALIAS }}
-      KALAM_KEY_PASSWORD: ${{ secrets.KALAM_KEY_PASSWORD }}
       KALAM_VERSION_CODE: ${{ inputs.version_code }}
     steps:
       # Avant le téléchargement du code, le dossier kalam/ n'existe pas encore: ces contrôles s'exécutent à la racine.
@@ -63,6 +61,9 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KALAM_KEYSTORE_BASE64 }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PUBLISH: ${{ inputs.publish }}
+          KALAM_KEYSTORE_PASSWORD: ${{ secrets.KALAM_KEYSTORE_PASSWORD }}
+          KALAM_KEY_ALIAS: ${{ secrets.KALAM_KEY_ALIAS }}
+          KALAM_KEY_PASSWORD: ${{ secrets.KALAM_KEY_PASSWORD }}
         run: |
           missing=""
           for v in KALAM_APP_ID EXPO_PUBLIC_API_URL KALAM_KEYSTORE_PASSWORD KALAM_KEY_ALIAS KALAM_KEY_PASSWORD; do
@@ -94,9 +95,17 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kalam-upload.jks"
           echo "KALAM_KEYSTORE_FILE=$RUNNER_TEMP/kalam-upload.jks" >> "$GITHUB_ENV"
       - name: Signer et numéroter la version
+        env:
+          KALAM_KEYSTORE_PASSWORD: ${{ secrets.KALAM_KEYSTORE_PASSWORD }}
+          KALAM_KEY_ALIAS: ${{ secrets.KALAM_KEY_ALIAS }}
+          KALAM_KEY_PASSWORD: ${{ secrets.KALAM_KEY_PASSWORD }}
         run: node scripts/signRelease.js android/app/build.gradle
       - name: Compilation du .aab signé
         working-directory: kalam/android
+        env:
+          KALAM_KEYSTORE_PASSWORD: ${{ secrets.KALAM_KEYSTORE_PASSWORD }}
+          KALAM_KEY_ALIAS: ${{ secrets.KALAM_KEY_ALIAS }}
+          KALAM_KEY_PASSWORD: ${{ secrets.KALAM_KEY_PASSWORD }}
         run: ./gradlew bundleRelease --no-daemon
       - name: Vérifier la signature avant l'envoi (clé de publication, jamais celle de débogage)
         run: |
@@ -107,6 +116,10 @@ jobs:
       - name: Compilation de l'APK signé (installation directe pour un essai)
         if: ${{ inputs.apk }}
         working-directory: kalam/android
+        env:
+          KALAM_KEYSTORE_PASSWORD: ${{ secrets.KALAM_KEYSTORE_PASSWORD }}
+          KALAM_KEY_ALIAS: ${{ secrets.KALAM_KEY_ALIAS }}
+          KALAM_KEY_PASSWORD: ${{ secrets.KALAM_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
       - name: Conserver l'APK signé
         if: ${{ inputs.apk }}
@@ -124,7 +137,7 @@ jobs:
           retention-days: 1
       - name: Envoyer sur Google Play
         if: ${{ inputs.publish }}
-        uses: r0adkll/upload-google-play@v1.1.3
+        uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb # v1.1.3
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ secrets.KALAM_APP_ID }}

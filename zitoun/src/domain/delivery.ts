@@ -4,17 +4,17 @@ import { Lang } from '../i18n/strings';
 // ⚠️ EXEMPLES À ADAPTER: villes desservies, frais de livraison (dirhams) et délai minimal (jours) sont fictifs.
 export interface City { id: string; name: Bilingual; fee: number; leadDays: number }
 export const CITIES: City[] = [
-  { id: 'casablanca', name: { fr: 'Casablanca', ar: 'الدار البيضاء' }, fee: 25, leadDays: 1 },
-  { id: 'mohammedia', name: { fr: 'Mohammedia', ar: 'المحمدية' }, fee: 30, leadDays: 1 },
-  { id: 'rabat', name: { fr: 'Rabat', ar: 'الرباط' }, fee: 30, leadDays: 2 },
-  { id: 'sale', name: { fr: 'Salé', ar: 'سلا' }, fee: 30, leadDays: 2 },
-  { id: 'kenitra', name: { fr: 'Kénitra', ar: 'القنيطرة' }, fee: 40, leadDays: 2 },
-  { id: 'marrakech', name: { fr: 'Marrakech', ar: 'مراكش' }, fee: 40, leadDays: 2 },
-  { id: 'fes', name: { fr: 'Fès', ar: 'فاس' }, fee: 40, leadDays: 2 },
-  { id: 'meknes', name: { fr: 'Meknès', ar: 'مكناس' }, fee: 40, leadDays: 2 },
-  { id: 'tanger', name: { fr: 'Tanger', ar: 'طنجة' }, fee: 50, leadDays: 3 },
-  { id: 'agadir', name: { fr: 'Agadir', ar: 'أكادير' }, fee: 50, leadDays: 3 },
-  { id: 'oujda', name: { fr: 'Oujda', ar: 'وجدة' }, fee: 60, leadDays: 3 },
+  { id: 'casablanca', name: { fr: 'Casablanca', ar: 'الدار البيضاء', en: 'Casablanca' }, fee: 25, leadDays: 1 },
+  { id: 'mohammedia', name: { fr: 'Mohammedia', ar: 'المحمدية', en: 'Mohammedia' }, fee: 30, leadDays: 1 },
+  { id: 'rabat', name: { fr: 'Rabat', ar: 'الرباط', en: 'Rabat' }, fee: 30, leadDays: 2 },
+  { id: 'sale', name: { fr: 'Salé', ar: 'سلا', en: 'Sale' }, fee: 30, leadDays: 2 },
+  { id: 'kenitra', name: { fr: 'Kénitra', ar: 'القنيطرة', en: 'Kenitra' }, fee: 40, leadDays: 2 },
+  { id: 'marrakech', name: { fr: 'Marrakech', ar: 'مراكش', en: 'Marrakesh' }, fee: 40, leadDays: 2 },
+  { id: 'fes', name: { fr: 'Fès', ar: 'فاس', en: 'Fez' }, fee: 40, leadDays: 2 },
+  { id: 'meknes', name: { fr: 'Meknès', ar: 'مكناس', en: 'Meknes' }, fee: 40, leadDays: 2 },
+  { id: 'tanger', name: { fr: 'Tanger', ar: 'طنجة', en: 'Tangier' }, fee: 50, leadDays: 3 },
+  { id: 'agadir', name: { fr: 'Agadir', ar: 'أكادير', en: 'Agadir' }, fee: 50, leadDays: 3 },
+  { id: 'oujda', name: { fr: 'Oujda', ar: 'وجدة', en: 'Oujda' }, fee: 60, leadDays: 3 },
 ];
 export const getCity = (id: string): City | undefined => CITIES.find((c) => c.id === id);
 
@@ -55,11 +55,13 @@ export const isDeliverable = (day: string, today: string, cityId?: string | null
 const WEEKDAYS: Record<Lang, string[]> = {
   fr: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 };
-// Noms des mois usuels au Maroc (nonbre: « نونبر », « دجنبر »…).
+// Noms des mois usuels au Maroc en arabe (« نونبر », « دجنبر »…).
 const MONTHS: Record<Lang, string[]> = {
   fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 };
 export function formatDay(day: string, lang: Lang): { weekday: string; dayOfMonth: string; month: string; full: string } {
   const d = parseDay(day);

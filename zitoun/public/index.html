@@ -5,6 +5,9 @@
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
     <title>%WEB_TITLE%</title>
+    <!-- Politique de sécurité: seulement le code et les images de ce site; aucun script en ligne, aucun autre site contacté. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Zitoun — huile d'olive du Maroc: choisissez l'intensité, les litres et le jour. On vous livre." />
     <!-- Application installable (PWA) -->
     <link rel="manifest" href="manifest.webmanifest" />
@@ -18,25 +21,7 @@
       body { overflow: hidden; background: #FAF6E9; }
       #root { display: flex; height: 100%; flex: 1; }
     </style>
-    <script>
-      // Le navigateur propose l'installation une seule fois, parfois avant le chargement de l'application: on garde l'évènement
-      // pour le bouton « Installer l'application ».
-      window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault();
-        window.__zitounInstall = e;
-        window.dispatchEvent(new Event('zitoun-install-ready'));
-      });
-      window.addEventListener('appinstalled', function () {
-        window.__zitounInstall = null;
-        window.dispatchEvent(new Event('zitoun-install-ready'));
-      });
-      // Mode hors ligne (service worker): seulement en HTTPS ou sur l'ordinateur local.
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('sw.js').catch(function () {});
-        });
-      }
-    </script>
+    <script src="pwa.js"></script>
   </head>
   <body>
     <noscript>Zitoun a besoin de JavaScript pour fonctionner.</noscript>

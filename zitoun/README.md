@@ -2,7 +2,7 @@
 
 Application Android simple et élégante: le client choisit son **huile (de la plus douce à la plus intense)**, ses **litres**, le **jour et le créneau** de livraison, puis envoie la commande **par WhatsApp** au vendeur. Paiement à la livraison. Aucun serveur, aucun compte, aucun suivi: les informations du client restent sur son téléphone et ne partent que dans le message WhatsApp qu'il choisit d'envoyer.
 
-Français et arabe (droite à gauche), mode clair et sombre, 6 combinaisons de couleurs (« dictionnaire de couleurs »), 3 tailles de texte.
+Français, arabe (droite à gauche) et anglais, au choix dès l'accueil, mode clair et sombre, 6 combinaisons de couleurs (« dictionnaire de couleurs »), 3 tailles de texte.
 
 ## Ce que le client fait
 1. **Commander** → il choisit une huile (intensité 1 à 5, région, prix au litre).

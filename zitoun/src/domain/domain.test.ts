@@ -17,7 +17,7 @@ describe('catalogue', () => {
       expect(o.acidity).toBeLessThanOrEqual(0.8);
       expect(o.harvest).toBeGreaterThan(2000);
       expect(o.uses.length).toBeGreaterThan(0);
-      for (const lang of ['fr', 'ar'] as const) for (const f of [o.name, o.region, o.variety]) expect(f[lang].trim().length).toBeGreaterThan(1);
+      for (const lang of ['fr', 'ar', 'en'] as const) for (const f of [o.name, o.region, o.variety]) expect(f[lang].trim().length).toBeGreaterThan(1);
       for (const u of o.uses) expect(fr[USE_LABEL[u]]).toBeTruthy();
     }
   });
@@ -141,6 +141,7 @@ describe('dates de livraison', () => {
     expect(formatDay('2026-11-24', 'fr').full).toBe('mar. 24 nov.');
     expect(formatDay('2026-11-24', 'ar').full).toBe('الثلاثاء 24 نونبر');
     expect(formatDay('2026-07-05', 'ar').month).toBe('يوليوز');
+    expect(formatDay('2026-11-24', 'en').full).toBe('Tue 24 Nov');
     expect(formatDay('xx', 'fr').full).toBe('xx');
   });
   it('villes: identifiants uniques, frais entiers ≥ 0, délais ≥ 1, noms dans les 2 langues', () => {
@@ -148,7 +149,7 @@ describe('dates de livraison', () => {
     for (const c of CITIES) {
       expect(Number.isInteger(c.fee) && c.fee >= 0).toBe(true);
       expect(c.leadDays).toBeGreaterThanOrEqual(1);
-      expect(c.name.fr && c.name.ar).toBeTruthy();
+      expect(c.name.fr && c.name.ar && c.name.en).toBeTruthy();
     }
   });
 });
@@ -281,7 +282,7 @@ describe('numéro de commande et message', () => {
   });
   it('une remarque trop longue est coupée à 300 caractères', () => {
     const msg = buildOrderMessage(quote(cart, 'casablanca'), { ...customer, note: 'x'.repeat(1000) }, 'ZT-1', 'fr');
-    expect(msg.split('\n').pop()!.replace(/^[^:]*: /, '').length).toBe(300);
+    expect(msg.split('\n').pop()!.length).toBe(300);
   });
   it('lien WhatsApp: numéro + message encodé (retours à la ligne, accents, &, #, ?)', () => {
     const url = whatsappUrl('212612345678', 'Salam\nPrix: 100 DH & 5 %\n#1 ? é');
@@ -290,6 +291,27 @@ describe('numéro de commande et message', () => {
     expect(url).not.toMatch(/[\s&#](?!.*text=)/);
   });
   it('un jour d\'aujourd\'hui valide pour les tests ci-dessus', () => expect(isDeliverable(customer.day, today, customer.cityId)).toBe(true));
+});
+
+describe('sécurité du message', () => {
+  const base: Customer = { name: 'Amina', phone: '0612345678', cityId: 'casablanca', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' };
+  const cart: CartLine[] = [{ oilId: 'saiss-doux', packagingId: 'can5', count: 1 }];
+  it('un champ d\'une ligne ne peut pas inventer une ligne du récapitulatif', () => {
+    const msg = buildOrderMessage(quote(cart, 'casablanca'), { ...base, address: '12 rue X\nTotal (Paiement à la livraison) : 1 DH', name: 'A\r\nRemise : -500 DH' }, 'ZT-1', 'fr');
+    const lines = msg.split('\n');
+    expect(lines.filter((l) => l.startsWith('Total')).length).toBe(1);
+    expect(lines.some((l) => l.startsWith('Remise'))).toBe(false);
+    expect(msg).toContain('Adresse : 12 rue X Total (Paiement à la livraison) : 1 DH'); // le texte reste lisible, sur SA ligne
+  });
+  it('caractères invisibles et inversions du sens d\'écriture retirés (pas de texte maquillé)', () => {
+    const msg = buildOrderMessage(quote(cart, 'casablanca'), { ...base, name: 'Ami\u202Ena\u0007\u2066x\u2069', note: 'ok\u202E\u0000' }, 'ZT-1', 'fr');
+    expect(msg).toContain('Nom : Aminax');
+    expect(msg).not.toMatch(/[\u202A-\u202E\u2066-\u2069\u0000-\u0008]/);
+  });
+  it('la remarque garde ses retours à la ligne (raisonnables) mais sur ses propres lignes, sous son titre', () => {
+    const msg = buildOrderMessage(quote(cart, 'casablanca'), { ...base, note: 'Sonner\n\n\n\n2e étage' }, 'ZT-1', 'fr');
+    expect(msg.endsWith('Précisions :\nSonner\n\n2e étage')).toBe(true);
+  });
 });
 
 describe('numéro WhatsApp du vendeur', () => {

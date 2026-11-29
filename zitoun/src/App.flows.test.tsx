@@ -265,6 +265,30 @@ describe('panier et navigation', () => {
     expect(saved).toMatchObject({ lang: 'ar', palette: 'majorelle', textSize: 'large' });
   });
 
+  it('langue choisie dès l\'accueil (arabe, anglais), sauvegardée', async () => {
+    await boot();
+    await press('home-lang-en');
+    expect(await screen.findByText(t('en', 'homeSub'))).toBeTruthy();
+    expect(screen.getByLabelText('English').props.accessibilityState).toMatchObject({ selected: true });
+    await press('home-lang-ar');
+    expect(await screen.findByText(t('ar', 'homeSub'))).toBeTruthy();
+    await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
+    expect(JSON.parse((await AsyncStorage.getItem(STORAGE_KEY)) as string).lang).toBe('ar');
+  });
+
+  it('en anglais: la commande complète fonctionne (et le vendeur reçoit toujours le message en français)', async () => {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: 'en' }));
+    await boot();
+    expect(await screen.findByText('Order')).toBeTruthy();
+    await orderOneOil();
+    expect(await screen.findByText(t('en', 'delivery'))).toBeTruthy();
+    await fillDelivery();
+    await press('delivery-next');
+    await press('send-whatsapp');
+    await waitFor(() => expect(openURL).toHaveBeenCalled());
+    expect(decodeURIComponent((openURL.mock.calls[0][0] as string).split('?text=')[1])).toContain('Commande ZT-');
+  });
+
   it('sauvegarde abîmée: l\'application démarre quand même avec les valeurs par défaut', async () => {
     await AsyncStorage.setItem(STORAGE_KEY, '{pas du json');
     await boot();

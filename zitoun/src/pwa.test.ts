@@ -37,10 +37,22 @@ describe('application web installable (PWA)', () => {
     expect(html).toContain('rel="manifest" href="manifest.webmanifest"');
     expect(html).toContain('name="theme-color" content="#4A6A1C"');
     expect(html).toContain('rel="apple-touch-icon" href="icons/apple-touch-icon.png"');
-    expect(html).toContain("register('sw.js')");
-    expect(html).toContain('beforeinstallprompt');
+    expect(read('pwa.js')).toContain("register('sw.js')");
+    expect(read('pwa.js')).toContain('beforeinstallprompt');
+    expect(html).toContain('<script src="pwa.js"></script>');
     expect(html).toContain('%WEB_TITLE%'); // les emplacements remplis par Expo sont gardés
     expect(html).toContain('id="root"');
+  });
+  it('sécurité de la page: politique CSP stricte (aucun script en ligne, aucun autre site), aucun script dans la page elle-même', () => {
+    const html = read('index.html');
+    const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1] ?? '';
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toMatch(/script-src[^;]*unsafe/);
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("connect-src 'self'");
+    expect(html.match(/<script>/g)).toBeNull(); // pas de script en ligne
+    expect(html).toContain('name="referrer" content="no-referrer"');
   });
   it('service worker: aucune donnée collectée, seulement les lectures du même site, réseau d\'abord, jamais de réponse d\'erreur mise en cache', () => {
     const sw = read('sw.js');

@@ -12,11 +12,11 @@ const PAIRS: [keyof Palette, keyof Palette][] = [
 ];
 
 describe('dictionnaire de couleurs', () => {
-  it('contient au moins 6 combinaisons, avec un nom et une description en français et en arabe', () => {
+  it('contient au moins 6 combinaisons, avec un nom et une description en français, en arabe et en anglais', () => {
     expect(PALETTE_IDS.length).toBeGreaterThanOrEqual(6);
     for (const id of PALETTE_IDS) {
       const e = PALETTE_DICTIONARY[id];
-      for (const lang of ['fr', 'ar'] as const) {
+      for (const lang of ['fr', 'ar', 'en'] as const) {
         expect(e.name[lang].trim().length).toBeGreaterThan(2);
         expect(e.mood[lang].trim().length).toBeGreaterThan(5);
       }

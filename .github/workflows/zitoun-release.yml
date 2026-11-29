@@ -37,12 +37,11 @@ jobs:
     defaults:
       run:
         working-directory: zitoun
+    # Seules les valeurs non sensibles sont visibles de tout le job. Les mots de passe de la clé ne sont donnés qu'aux étapes
+    # qui signent (jamais pendant « npm ci » ni les tests: un paquet piégé ne pourrait pas les lire).
     env:
       ZITOUN_APP_ID: ${{ secrets.ZITOUN_APP_ID }}
       EXPO_PUBLIC_SELLER_WHATSAPP: ${{ secrets.ZITOUN_SELLER_WHATSAPP }}
-      ZITOUN_KEYSTORE_PASSWORD: ${{ secrets.ZITOUN_KEYSTORE_PASSWORD || secrets.KALAM_KEYSTORE_PASSWORD }}
-      ZITOUN_KEY_ALIAS: ${{ secrets.ZITOUN_KEY_ALIAS || secrets.KALAM_KEY_ALIAS }}
-      ZITOUN_KEY_PASSWORD: ${{ secrets.ZITOUN_KEY_PASSWORD || secrets.KALAM_KEY_PASSWORD }}
       ZITOUN_VERSION_CODE: ${{ inputs.version_code }}
     steps:
       # Avant le téléchargement du code, le dossier zitoun/ n'existe pas encore: ces contrôles s'exécutent à la racine.
@@ -58,6 +57,9 @@ jobs:
           KEYSTORE_B64: ${{ secrets.ZITOUN_KEYSTORE_BASE64 || secrets.KALAM_KEYSTORE_BASE64 }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PUBLISH: ${{ inputs.publish }}
+          ZITOUN_KEYSTORE_PASSWORD: ${{ secrets.ZITOUN_KEYSTORE_PASSWORD || secrets.KALAM_KEYSTORE_PASSWORD }}
+          ZITOUN_KEY_ALIAS: ${{ secrets.ZITOUN_KEY_ALIAS || secrets.KALAM_KEY_ALIAS }}
+          ZITOUN_KEY_PASSWORD: ${{ secrets.ZITOUN_KEY_PASSWORD || secrets.KALAM_KEY_PASSWORD }}
         run: |
           missing=""
           for v in ZITOUN_KEYSTORE_PASSWORD ZITOUN_KEY_ALIAS ZITOUN_KEY_PASSWORD; do
@@ -89,9 +91,17 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/zitoun-upload.jks"
           echo "ZITOUN_KEYSTORE_FILE=$RUNNER_TEMP/zitoun-upload.jks" >> "$GITHUB_ENV"
       - name: Signer et numéroter la version
+        env:
+          ZITOUN_KEYSTORE_PASSWORD: ${{ secrets.ZITOUN_KEYSTORE_PASSWORD || secrets.KALAM_KEYSTORE_PASSWORD }}
+          ZITOUN_KEY_ALIAS: ${{ secrets.ZITOUN_KEY_ALIAS || secrets.KALAM_KEY_ALIAS }}
+          ZITOUN_KEY_PASSWORD: ${{ secrets.ZITOUN_KEY_PASSWORD || secrets.KALAM_KEY_PASSWORD }}
         run: node scripts/signRelease.js android/app/build.gradle
       - name: Compilation du .aab signé
         working-directory: zitoun/android
+        env:
+          ZITOUN_KEYSTORE_PASSWORD: ${{ secrets.ZITOUN_KEYSTORE_PASSWORD || secrets.KALAM_KEYSTORE_PASSWORD }}
+          ZITOUN_KEY_ALIAS: ${{ secrets.ZITOUN_KEY_ALIAS || secrets.KALAM_KEY_ALIAS }}
+          ZITOUN_KEY_PASSWORD: ${{ secrets.ZITOUN_KEY_PASSWORD || secrets.KALAM_KEY_PASSWORD }}
         run: ./gradlew bundleRelease --no-daemon
       - name: Vérifier la signature avant l'envoi (clé de publication, jamais celle de débogage)
         run: |
@@ -113,7 +123,7 @@ jobs:
           retention-days: 1
       - name: Envoyer sur Google Play
         if: ${{ inputs.publish }}
-        uses: r0adkll/upload-google-play@v1.1.3
+        uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb # v1.1.3
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ secrets.ZITOUN_APP_ID || 'com.faridchakour.zitoun' }}

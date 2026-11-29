@@ -78,6 +78,15 @@ export function newOrderId(now: Date = new Date(), rand: () => number = Math.ran
 
 const SLOT_KEY = { morning: 'slotMorning', afternoon: 'slotAfternoon', evening: 'slotEvening' } as const;
 
+// Texte saisi par le client, nettoyé avant d'entrer dans le message: caractères de contrôle et marques de sens d'écriture
+// (U+202A-U+202E, U+2066-U+2069, qui peuvent maquiller un texte) retirés; un champ d'une ligne ne peut pas inventer de
+// nouvelles lignes (« Total : 1 DH » glissé dans l'adresse ne ressemble pas à une ligne du récapitulatif).
+const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
+export const cleanText = (s: string, multiline = false): string => {
+  const t = String(s ?? '').replace(INVISIBLE, '');
+  return (multiline ? t.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n') : t.replace(/\s+/g, ' ')).trim();
+};
+
 // Message envoyé au vendeur (dans la langue du vendeur). Ne contient que ce que le client a saisi pour sa livraison.
 export function buildOrderMessage(q: Quote, c: Customer, id: string, lang: Lang): string {
   const city = getCity(c.cityId);
@@ -88,10 +97,10 @@ export function buildOrderMessage(q: Quote, c: Customer, id: string, lang: Lang)
   const out: string[] = [
     `${SHOP_NAME} — ${tf(lang, 'orderNumber', { id })}`,
     '',
-    `${t(lang, 'name')} : ${c.name.trim()}`,
-    `${t(lang, 'phone')} : ${phone ? formatLocalPhone(phone) : c.phone.trim()}`,
+    `${t(lang, 'name')} : ${cleanText(c.name)}`,
+    `${t(lang, 'phone')} : ${phone ? formatLocalPhone(phone) : cleanText(c.phone)}`,
     `${t(lang, 'city')} : ${city ? pick(city.name, lang) : c.cityId}`,
-    `${t(lang, 'address')} : ${c.address.trim()}`,
+    `${t(lang, 'address')} : ${cleanText(c.address)}`,
     `${t(lang, 'whenQ')} : ${day}${slot ? ` · ${slot}` : ''}`,
     '',
     `${t(lang, 'yourOrder')} :`,
@@ -103,8 +112,8 @@ export function buildOrderMessage(q: Quote, c: Customer, id: string, lang: Lang)
   if (q.pct > 0) out.push(`${tf(lang, 'volumeDiscount', { pct: q.pct })} : −${money(q.discount)}`);
   out.push(`${t(lang, 'deliveryFee')} : ${q.deliveryFee === 0 ? t(lang, 'freeLabel') : q.deliveryFee === null ? '—' : money(q.deliveryFee)}`);
   out.push(`${t(lang, 'total')} (${t(lang, 'payOnDelivery')}) : ${money(q.total)}`);
-  const note = c.note.trim();
-  if (note) out.push('', `${t(lang, 'note')} : ${note.slice(0, 300)}`);
+  const note = cleanText(c.note, true).slice(0, 300);
+  if (note) out.push('', `${t(lang, 'note')} :`, note);
   return out.join('\n');
 }
 

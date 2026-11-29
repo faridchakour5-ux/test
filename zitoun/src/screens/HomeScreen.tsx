@@ -2,6 +2,8 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Button } from '../components/Button';
 import { InstallButton } from '../components/InstallButton';
+import { LangSwitch } from '../components/LangSwitch';
+import { Lang } from '../i18n/strings';
 import { Logo, OliveBranch, ReceiptIcon, SlidersIcon } from '../components/Icons';
 import { Screen } from '../components/Screen';
 import { ZText } from '../components/ZText';
@@ -12,10 +14,10 @@ import { useLang } from '../i18n/LangContext';
 import { rowDirection } from '../i18n/layout';
 import { useTheme } from '../theme/ThemeProvider';
 
-interface Props { cartLiters: number; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void }
+interface Props { cartLiters: number; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void; onLang: (l: Lang) => void }
 
 // Accueil volontairement vide: une marque, une phrase, une seule action.
-export function HomeScreen({ cartLiters, onOrder, onResume, onOrders, onSettings }: Props) {
+export function HomeScreen({ cartLiters, onOrder, onResume, onOrders, onSettings, onLang }: Props) {
   const { colors } = useTheme();
   const { lang, t, tf } = useLang();
   const iconButton = (label: string, onPress: () => void, icon: React.ReactNode, testID: string) => (
@@ -25,7 +27,8 @@ export function HomeScreen({ cartLiters, onOrder, onResume, onOrders, onSettings
     <Screen
       testID="home"
       right={
-        <View style={{ flexDirection: rowDirection(lang), gap: 4 }}>
+        <View style={{ flexDirection: rowDirection(lang), alignItems: 'center', gap: 4 }}>
+          <LangSwitch onChange={onLang} />
           {iconButton(t('myOrders'), onOrders, <ReceiptIcon />, 'open-orders')}
           {iconButton(t('settings'), onSettings, <SlidersIcon />, 'open-settings')}
         </View>

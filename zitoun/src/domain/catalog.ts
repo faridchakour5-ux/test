@@ -19,11 +19,11 @@ export interface Oil {
 }
 
 export const OILS: Oil[] = [
-  { id: 'saiss-doux', name: { fr: 'Doux du Saïss', ar: 'حلو سايس' }, region: { fr: 'Fès-Meknès', ar: 'فاس-مكناس' }, variety: { fr: 'Picholine marocaine', ar: 'البيشولين المغربية' }, intensity: 1, acidity: 0.3, harvest: 2025, pricePerLiter: 98, uses: ['salad', 'bread'] },
-  { id: 'tadla-fruite', name: { fr: 'Fruité de Tadla', ar: 'فاكهي تادلة' }, region: { fr: 'Béni Mellal-Khénifra', ar: 'بني ملال-خنيفرة' }, variety: { fr: 'Picholine marocaine', ar: 'البيشولين المغربية' }, intensity: 2, acidity: 0.4, harvest: 2025, pricePerLiter: 92, uses: ['salad', 'cooking', 'bread'] },
-  { id: 'haouz-equilibre', name: { fr: 'Équilibré du Haouz', ar: 'متوازن الحوز' }, region: { fr: 'Marrakech-Safi', ar: 'مراكش-آسفي' }, variety: { fr: 'Haouzia', ar: 'الحوزية' }, intensity: 3, acidity: 0.45, harvest: 2025, pricePerLiter: 90, uses: ['cooking', 'tajine', 'salad'] },
-  { id: 'rif-intense', name: { fr: 'Intense du Rif', ar: 'قوي الريف' }, region: { fr: 'Tanger-Tétouan-Al Hoceïma', ar: 'طنجة-تطوان-الحسيمة' }, variety: { fr: 'Picholine marocaine', ar: 'البيشولين المغربية' }, intensity: 4, acidity: 0.5, harvest: 2025, pricePerLiter: 105, uses: ['tajine', 'grill', 'bread'] },
-  { id: 'atlas-puissant', name: { fr: 'Puissant de l\'Atlas', ar: 'قوي الأطلس' }, region: { fr: 'Haut Atlas', ar: 'الأطلس الكبير' }, variety: { fr: 'Menara', ar: 'المنارة' }, intensity: 5, acidity: 0.35, harvest: 2025, pricePerLiter: 120, uses: ['grill', 'bread', 'care'] },
+  { id: 'saiss-doux', name: { fr: 'Doux du Saïss', ar: 'حلو سايس', en: 'Saïss Mild' }, region: { fr: 'Fès-Meknès', ar: 'فاس-مكناس', en: 'Fez-Meknes' }, variety: { fr: 'Picholine marocaine', ar: 'البيشولين المغربية', en: 'Moroccan Picholine' }, intensity: 1, acidity: 0.3, harvest: 2025, pricePerLiter: 98, uses: ['salad', 'bread'] },
+  { id: 'tadla-fruite', name: { fr: 'Fruité de Tadla', ar: 'فاكهي تادلة', en: 'Tadla Fruity' }, region: { fr: 'Béni Mellal-Khénifra', ar: 'بني ملال-خنيفرة', en: 'Beni Mellal-Khenifra' }, variety: { fr: 'Picholine marocaine', ar: 'البيشولين المغربية', en: 'Moroccan Picholine' }, intensity: 2, acidity: 0.4, harvest: 2025, pricePerLiter: 92, uses: ['salad', 'cooking', 'bread'] },
+  { id: 'haouz-equilibre', name: { fr: 'Équilibré du Haouz', ar: 'متوازن الحوز', en: 'Haouz Balanced' }, region: { fr: 'Marrakech-Safi', ar: 'مراكش-آسفي', en: 'Marrakesh-Safi' }, variety: { fr: 'Haouzia', ar: 'الحوزية', en: 'Haouzia' }, intensity: 3, acidity: 0.45, harvest: 2025, pricePerLiter: 90, uses: ['cooking', 'tajine', 'salad'] },
+  { id: 'rif-intense', name: { fr: 'Intense du Rif', ar: 'قوي الريف', en: 'Rif Intense' }, region: { fr: 'Tanger-Tétouan-Al Hoceïma', ar: 'طنجة-تطوان-الحسيمة', en: 'Tangier-Tetouan-Al Hoceima' }, variety: { fr: 'Picholine marocaine', ar: 'البيشولين المغربية', en: 'Moroccan Picholine' }, intensity: 4, acidity: 0.5, harvest: 2025, pricePerLiter: 105, uses: ['tajine', 'grill', 'bread'] },
+  { id: 'atlas-puissant', name: { fr: 'Puissant de l\'Atlas', ar: 'قوي الأطلس', en: 'Atlas Bold' }, region: { fr: 'Haut Atlas', ar: 'الأطلس الكبير', en: 'High Atlas' }, variety: { fr: 'Menara', ar: 'المنارة', en: 'Menara' }, intensity: 5, acidity: 0.35, harvest: 2025, pricePerLiter: 120, uses: ['grill', 'bread', 'care'] },
 ];
 
 export const INTENSITIES: Intensity[] = [1, 2, 3, 4, 5];

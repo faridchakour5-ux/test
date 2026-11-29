@@ -43,3 +43,23 @@ describe('identifiant d\'application réglable (ZITOUN_APP_ID)', () => {
     for (const bad of ['zitoun', 'com..zitoun', 'com.zitoun.', '1com.zitoun', 'com.zi-toun', 'com.zitoun;rm', 'com.example.new', 'com.zitoun.class']) expect(() => resolveAppId(bad, 'a.b')).toThrow(/ZITOUN_APP_ID invalide/);
   });
 });
+
+describe('version web (GitHub Pages)', () => {
+  const old = process.env.ZITOUN_WEB_BASE;
+  afterEach(() => { if (old === undefined) delete process.env.ZITOUN_WEB_BASE; else process.env.ZITOUN_WEB_BASE = old; });
+  it('sans ZITOUN_WEB_BASE: pas de sous-dossier; avec: baseUrl sans barre finale', () => {
+    delete process.env.ZITOUN_WEB_BASE;
+    expect(makeConfig({ config: expo as never }).experiments?.baseUrl).toBeUndefined();
+    process.env.ZITOUN_WEB_BASE = '/test/';
+    expect(makeConfig({ config: expo as never }).experiments.baseUrl).toBe('/test');
+  });
+  it('valeur mal formée: refusée', () => {
+    for (const bad of ['test', 'https://x.io/test', '/te st', '/a;b']) {
+      process.env.ZITOUN_WEB_BASE = bad;
+      expect(() => makeConfig({ config: expo as never })).toThrow(/ZITOUN_WEB_BASE invalide/);
+    }
+  });
+  it('app.json déclare le web en page unique avec une icône', () => {
+    expect((appJson.expo as unknown as { web: { output: string; favicon: string } }).web).toMatchObject({ output: 'single', favicon: './assets/favicon.png' });
+  });
+});

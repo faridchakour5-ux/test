@@ -2,7 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { SELLER_LANG, sellerWhatsapp } from './src/config/shop';
+import { SELLER_LANG, isDemo, sellerWhatsapp } from './src/config/shop';
 import { cartLiters, buildOrderMessage, newOrderId, validateOrder, whatsappUrl } from './src/domain/order';
 import { quote } from './src/domain/pricing';
 import { toDay } from './src/domain/delivery';
@@ -22,7 +22,7 @@ import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
 type Route =
   | { name: 'home' } | { name: 'oils' } | { name: 'oil'; oilId: string } | { name: 'cart' } | { name: 'delivery' } | { name: 'review' }
-  | { name: 'done'; id: string; message: string; opened: boolean } | { name: 'orders' } | { name: 'settings' };
+  | { name: 'done'; id: string; message: string; opened: boolean; demo: boolean } | { name: 'orders' } | { name: 'settings' };
 
 // `clock` est injectable: les tests fixent « aujourd'hui » (les dates de livraison en dépendent).
 export default function App({ clock = () => new Date() }: { clock?: () => Date }) {
@@ -65,8 +65,9 @@ function Root({ app, clock }: { app: ReturnType<typeof useAppData>; clock: () =>
     if (sendingNow.current) return;
     const errors = validateOrder(data.cart, data.customer, today);
     if (errors.length > 0) { setSendError(t(errors[0])); return; }
+    const demo = isDemo();
     const seller = sellerWhatsapp();
-    if (!seller) { setSendError(t('eSeller')); return; }
+    if (!demo && !seller) { setSendError(t('eSeller')); return; }
     sendingNow.current = true;
     setSending(true);
     try {
@@ -75,10 +76,12 @@ function Root({ app, clock }: { app: ReturnType<typeof useAppData>; clock: () =>
       const id = newOrderId(now);
       const message = buildOrderMessage(q, data.customer, id, SELLER_LANG);
       let opened = true;
-      try { await Linking.openURL(whatsappUrl(seller, message)); } catch { opened = false; }
+      // Démonstration: on n'ouvre rien (pas de message à un vrai numéro par erreur), on montre seulement le message.
+      if (demo || !seller) opened = false;
+      else { try { await Linking.openURL(whatsappUrl(seller, message)); } catch { opened = false; } }
       app.placeOrder({ id, createdAt: now.toISOString(), lines: data.cart, liters: q.liters, total: q.total, cityId: data.customer.cityId, day: data.customer.day });
       app.setCustomer({ ...data.customer, day: '', slot: '', note: '' }); // le reste (nom, téléphone, adresse) est gardé pour la prochaine fois
-      setStack([{ name: 'home' }, { name: 'done', id, message, opened }]);
+      setStack([{ name: 'home' }, { name: 'done', id, message, opened, demo }]);
     } finally {
       sendingNow.current = false;
       setSending(false);
@@ -103,7 +106,7 @@ function Root({ app, clock }: { app: ReturnType<typeof useAppData>; clock: () =>
       screen = <ReviewScreen cart={data.cart} customer={data.customer} error={sendError} sending={sending} onBack={pop} onSend={() => { void send(); }} />;
       break;
     case 'done':
-      screen = <DoneScreen id={route.id} message={route.message} opened={route.opened} onDone={home} />;
+      screen = <DoneScreen id={route.id} message={route.message} opened={route.opened} demo={route.demo} onDone={home} />;
       break;
     case 'orders':
       screen = <OrdersScreen orders={data.orders} onBack={pop} onReorder={(o) => { app.reorder(o.lines); push({ name: 'cart' }); }} />;

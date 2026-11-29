@@ -20,6 +20,9 @@ Tout est dans le code, en clair, avec des **exemples fictifs**:
 - **Numéro WhatsApp du vendeur**: jamais écrit dans le code. Il vient du secret GitHub `ZITOUN_SELLER_WHATSAPP` (chiffres seulement, avec l'indicatif, ex. `212612345678`) au moment de la construction. Sans lui, l'application le dit clairement au client.
 - Textes: `src/i18n/locales/fr.ts` et `ar.ts` (l'arabe est à faire relire par une personne dont c'est la langue).
 
+## Essayer dans le navigateur (lien)
+Le workflow **Zitoun site web** publie une version de **démonstration** sur GitHub Pages: `https://faridchakour5-ux.github.io/test/`. À activer une seule fois: GitHub → Settings → Pages → Source = « GitHub Actions ». Ensuite, chaque modification de `zitoun/` met le site à jour. En démonstration, une pastille « Démo » s'affiche et la commande s'arrête au message qui serait envoyé au vendeur (rien n'est envoyé). Un dépôt n'a qu'UN site Pages: publier la politique de confidentialité de Kalam le remplacerait (et inversement).
+
 ## Essayer sur un téléphone
 Dans Cloud Shell: `bash ~/test/zitoun/scripts/buildApk.sh 212612345678` (votre numéro WhatsApp). Le script construit un **APK d'essai** (15 à 20 minutes) et propose le téléchargement. Sur le téléphone: ouvrir le fichier, autoriser « Installer des applications inconnues » pour le navigateur ou le gestionnaire de fichiers. Cet APK sert à essayer, **pas** à publier.
 

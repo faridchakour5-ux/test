@@ -1,0 +1,50 @@
+name: Zitoun site web (essai dans le navigateur)
+
+# Publie une version de DÉMONSTRATION de Zitoun sur GitHub Pages: https://<compte>.github.io/<dépôt>/
+# Prérequis (une seule fois, par vous): GitHub > Settings > Pages > Source = « GitHub Actions ».
+# En démonstration, rien n'est envoyé: la commande s'arrête au message qui serait envoyé au vendeur.
+# Attention: un dépôt n'a qu'UN site Pages; la dernière publication (ce site ou la politique de confidentialité) remplace l'autre.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ccr-6e077f69-a10f4g]
+    paths: ['zitoun/**', '.github/workflows/zitoun-web.yml']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: zitoun
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: zitoun/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck && npm run lint && npm test -- --ci
+      - name: Construire le site web
+        run: npx expo export --platform web
+        env:
+          ZITOUN_WEB_BASE: /${{ github.event.repository.name }}
+          EXPO_PUBLIC_DEMO: '1'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: zitoun/dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

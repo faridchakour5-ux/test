@@ -46,6 +46,11 @@
       "versionCode": 1,
       "allowBackup": false
     },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
     "scheme": "zitoun",
     "plugins": [
       [

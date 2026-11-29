@@ -27,7 +27,7 @@ export function SettingsScreen({ palette, textSize, onBack, onLang, onPalette, o
       <View style={{ gap: 12 }}>
         <ZText variant="label">{t('langTitle')}</ZText>
         <View style={row}>{LANGS.map((l) => <Chip key={l} testID={`lang-${l}`} label={LANG_NAMES[l]} selected={l === lang} onPress={() => onLang(l)} />)}</View>
-        {isRtl(lang) !== I18nManager.isRTL ? <ZText variant="small" accessibilityLiveRegion="polite">{t('restartRtl')}</ZText> : null}
+        {isRtl(lang) !== Boolean(I18nManager.isRTL) ? <ZText variant="small" accessibilityLiveRegion="polite">{t('restartRtl')}</ZText> : null}
       </View>
 
       <View style={{ gap: 12 }}>

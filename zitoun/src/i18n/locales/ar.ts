@@ -86,6 +86,8 @@ export const ar: Record<StringKey, string> = {
 
   doneTitle: 'الطلب جاهز',
   doneBody: 'الرسالة جاهزة في واتساب. اضغط «إرسال» وسيؤكد لك البائع موعد التوصيل.',
+  doneDemo: "نسخة تجريبية: لم يُرسل شيء. هذه هي الرسالة التي سيتلقاها البائع.",
+  demoBadge: 'تجريبي',
   doneNoWhatsapp: 'لم يُفتح واتساب. شارك الرسالة أدناه.',
   share: 'شارك الرسالة',
   orderNumber: 'الطلب {id}',

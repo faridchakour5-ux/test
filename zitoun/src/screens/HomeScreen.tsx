@@ -4,6 +4,7 @@ import { Button } from '../components/Button';
 import { Logo, OliveBranch, ReceiptIcon, SlidersIcon } from '../components/Icons';
 import { Screen } from '../components/Screen';
 import { ZText } from '../components/ZText';
+import { isDemo } from '../config/shop';
 import { FREE_DELIVERY_FROM } from '../domain/pricing';
 import { formatMoney } from '../domain/money';
 import { useLang } from '../i18n/LangContext';
@@ -38,6 +39,7 @@ export function HomeScreen({ cartLiters, onOrder, onResume, onOrders, onSettings
       <View style={{ flexDirection: rowDirection(lang), alignItems: 'center', gap: 10 }}>
         <Logo />
         <ZText variant="heading" style={{ letterSpacing: lang === 'ar' ? 0 : 1.5 }}>{t('appName')}</ZText>
+        {isDemo() ? <View testID="demo-badge" style={{ borderRadius: 999, backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 2 }}><ZText variant="label" color={colors.onAccent}>{t('demoBadge')}</ZText></View> : null}
       </View>
       <View style={{ flex: 1, justifyContent: 'center', gap: 28, paddingVertical: 24 }}>
         <View style={{ alignItems: 'center', opacity: 0.95 }}><OliveBranch width={260} /></View>

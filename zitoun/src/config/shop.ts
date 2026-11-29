@@ -11,3 +11,7 @@ export function sellerWhatsapp(raw: string | undefined = process.env.EXPO_PUBLIC
   const digits = String(raw ?? '').replace(/[\s+().-]/g, '');
   return /^\d{8,15}$/.test(digits) && !digits.startsWith('0') ? digits : null;
 }
+
+// Mode démonstration (version web de test): aucune commande n'est envoyée, le message est seulement montré à l'écran.
+// Activé à la construction par EXPO_PUBLIC_DEMO=1.
+export const isDemo = (raw: string | undefined = process.env.EXPO_PUBLIC_DEMO): boolean => raw === '1';

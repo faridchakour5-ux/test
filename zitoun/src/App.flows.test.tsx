@@ -175,6 +175,32 @@ describe('parcours de commande', () => {
   });
 });
 
+describe('version de démonstration (web)', () => {
+  const OLD = process.env.EXPO_PUBLIC_DEMO;
+  beforeEach(() => { process.env.EXPO_PUBLIC_DEMO = '1'; });
+  afterEach(() => { if (OLD === undefined) delete process.env.EXPO_PUBLIC_DEMO; else process.env.EXPO_PUBLIC_DEMO = OLD; });
+
+  it('étiquette « Démo » sur l\'accueil; commande complète SANS rien ouvrir ni envoyer, message montré à l\'écran', async () => {
+    delete process.env.TEST_SELLER; // même sans numéro de vendeur
+    await boot();
+    expect(await screen.findByTestId('demo-badge')).toBeTruthy();
+    await orderOneOil();
+    await fillDelivery();
+    await press('delivery-next');
+    await press('send-whatsapp');
+    expect(await screen.findByText(t('fr', 'doneDemo'))).toBeTruthy();
+    expect(openURL).not.toHaveBeenCalled();
+    expect(screen.getByText(/Amina B\./)).toBeTruthy(); // le message du vendeur est visible
+    expect(screen.queryByTestId('share-message')).toBeNull();
+  });
+  it('hors démonstration: pas d\'étiquette', async () => {
+    delete process.env.EXPO_PUBLIC_DEMO;
+    await boot();
+    await screen.findByTestId('start-order');
+    expect(screen.queryByTestId('demo-badge')).toBeNull();
+  });
+});
+
 describe('panier et navigation', () => {
   it('ajouter une autre huile fusionne le total de litres (la remise suit le TOTAL)', async () => {
     await boot();

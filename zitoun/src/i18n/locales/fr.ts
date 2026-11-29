@@ -84,6 +84,8 @@ export const fr = {
 
   doneTitle: 'Commande prête',
   doneBody: 'Le message est prêt dans WhatsApp. Appuyez sur « Envoyer » : le vendeur vous confirmera la livraison.',
+  doneDemo: "Démonstration: rien n'a été envoyé. Voici le message que le vendeur recevrait.",
+  demoBadge: 'Démo',
   doneNoWhatsapp: 'WhatsApp ne s\'est pas ouvert. Partagez le message ci-dessous.',
   share: 'Partager le message',
   orderNumber: 'Commande {id}',

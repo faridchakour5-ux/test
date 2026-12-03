@@ -3,7 +3,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SELLER_LANG, isDemo, sellerWhatsapp } from './src/config/shop';
-import { cartLiters, buildOrderMessage, newOrderId, validateOrder, whatsappUrl } from './src/domain/order';
+import { cartCount, cartLiters, buildOrderMessage, newOrderId, validateOrder, whatsappUrl } from './src/domain/order';
 import { quote } from './src/domain/pricing';
 import { toDay } from './src/domain/delivery';
 import { LangProvider, useLang } from './src/i18n/LangContext';
@@ -13,6 +13,7 @@ import { DeliveryScreen } from './src/screens/DeliveryScreen';
 import { DoneScreen } from './src/screens/DoneScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { OilScreen } from './src/screens/OilScreen';
+import { TreatScreen } from './src/screens/TreatScreen';
 import { OilsScreen } from './src/screens/OilsScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
 import { ReviewScreen } from './src/screens/ReviewScreen';
@@ -21,7 +22,7 @@ import { useAppData } from './src/state/useAppData';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
 type Route =
-  | { name: 'home' } | { name: 'oils' } | { name: 'oil'; oilId: string } | { name: 'cart' } | { name: 'delivery' } | { name: 'review' }
+  | { name: 'home' } | { name: 'oils' } | { name: 'oil'; oilId: string } | { name: 'treat'; treatId: string } | { name: 'cart' } | { name: 'delivery' } | { name: 'review' }
   | { name: 'done'; id: string; message: string; opened: boolean; demo: boolean } | { name: 'orders' } | { name: 'settings' };
 
 // `clock` est injectable: les tests fixent « aujourd'hui » (les dates de livraison en dépendent).
@@ -91,10 +92,13 @@ function Root({ app, clock }: { app: ReturnType<typeof useAppData>; clock: () =>
   let screen: React.ReactNode;
   switch (route.name) {
     case 'oils':
-      screen = <OilsScreen onBack={pop} onPick={(oilId) => push({ name: 'oil', oilId })} />;
+      screen = <OilsScreen onBack={pop} onPick={(oilId) => push({ name: 'oil', oilId })} onPickTreat={(treatId) => push({ name: 'treat', treatId })} />;
       break;
     case 'oil':
       screen = <OilScreen oilId={route.oilId} cartLiters={cartLiters(data.cart)} onBack={pop} onAdd={(line) => { app.addToCart(line); setStack((s) => [...s.slice(0, -1), { name: 'cart' }]); }} />;
+      break;
+    case 'treat':
+      screen = <TreatScreen treatId={route.treatId} onBack={pop} onAdd={(line) => { app.addToCart(line); setStack((s) => [...s.slice(0, -1), { name: 'cart' }]); }} />;
       break;
     case 'cart':
       screen = <CartScreen cart={data.cart} onBack={pop} onChangeCount={app.setLineCount} onRemove={app.removeLine} onAddAnother={toOils} onNext={() => push({ name: 'delivery' })} />;
@@ -115,7 +119,7 @@ function Root({ app, clock }: { app: ReturnType<typeof useAppData>; clock: () =>
       screen = <SettingsScreen palette={data.palette} textSize={data.textSize} appearance={data.appearance} onBack={pop} onLang={app.setLang} onPalette={app.setPalette} onTextSize={app.setTextSize} onAppearance={app.setAppearance} />;
       break;
     default:
-      screen = <HomeScreen cartLiters={cartLiters(data.cart)} onOrder={() => push({ name: 'oils' })} onResume={() => push({ name: 'cart' })} onOrders={() => push({ name: 'orders' })} onSettings={() => push({ name: 'settings' })} onLang={app.setLang} />;
+      screen = <HomeScreen cartLiters={cartLiters(data.cart)} cartItems={cartCount(data.cart)} onOrder={() => push({ name: 'oils' })} onResume={() => push({ name: 'cart' })} onOrders={() => push({ name: 'orders' })} onSettings={() => push({ name: 'settings' })} onLang={app.setLang} />;
   }
 
   return (

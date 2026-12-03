@@ -13,7 +13,7 @@ Français, arabe (droite à gauche) et anglais, au choix dès l'accueil, fond cr
 
 ## ⚠️ À remplacer par VOS vraies informations
 Tout est dans le code, en clair, avec des **exemples fictifs**:
-- `src/domain/catalog.ts`: vos huiles (nom, région, variété, intensité 1-5, acidité, récolte, **prix au litre**) et les conditionnements (supplément par litre).
+- `src/domain/catalog.ts`: vos huiles (nom, région, variété, intensité 1-5, acidité, récolte, **prix au litre**), les conditionnements (supplément par litre), et l'**amlou et le miel** (`TREATS`: nom, région, description, **prix au kilo**; vendus en pots de 250 g, 500 g ou 1 kg). L'amlou et le miel ne comptent pas dans les litres et n'ont pas la remise volume, mais leur montant compte pour la livraison offerte.
 - `src/domain/delivery.ts`: villes desservies, **frais de livraison**, délai minimal.
 - `src/domain/pricing.ts`: paliers de remise, seuil de livraison offerte (`FREE_DELIVERY_FROM`), plafond par commande.
 - `src/config/shop.ts`: nom de la boutique, langue du message envoyé au vendeur.

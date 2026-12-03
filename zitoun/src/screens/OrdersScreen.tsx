@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Button } from '../components/Button';
 import { Screen, Divider } from '../components/Screen';
 import { ZText } from '../components/ZText';
-import { getOil } from '../domain/catalog';
+import { resolveLine } from '../domain/catalog';
 import { formatDay, toDay } from '../domain/delivery';
 import { formatMoney } from '../domain/money';
 import { useLang } from '../i18n/LangContext';
@@ -21,7 +21,7 @@ export function OrdersScreen({ orders, onBack, onReorder }: Props) {
       {orders.length === 0 ? <ZText muted>{t('noOrders')}</ZText> : null}
       <View style={{ gap: 20 }}>
         {orders.map((o) => {
-          const names = o.lines.map((l) => (getOil(l.oilId) ? pick(getOil(l.oilId)!.name, lang) : '')).filter(Boolean).join(' · ');
+          const names = o.lines.map((l) => { const r = resolveLine(l.oilId, l.packagingId); return r ? pick(r.name, lang) : ''; }).filter(Boolean).join(' · ');
           return (
             <View key={o.id} testID={`order-${o.id}`} style={{ gap: 8 }}>
               <View style={{ flexDirection: rowDirection(lang), justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
@@ -29,7 +29,7 @@ export function OrdersScreen({ orders, onBack, onReorder }: Props) {
                 <ZText variant="small">{formatDay(toDay(new Date(o.createdAt)), lang).full}</ZText>
               </View>
               <ZText variant="heading">{names}</ZText>
-              <ZText variant="small">{tf('litersShort', { liters: o.liters })} · {formatMoney(o.total, lang)}</ZText>
+              <ZText variant="small">{o.liters > 0 ? `${tf('litersShort', { liters: o.liters })} · ` : ''}{formatMoney(o.total, lang)}</ZText>
               <Button testID={`reorder-${o.id}`} variant="secondary" label={t('reorder')} onPress={() => onReorder(o)} />
               <Divider />
             </View>

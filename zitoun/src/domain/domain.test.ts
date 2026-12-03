@@ -1,6 +1,7 @@
-import { INTENSITIES, OILS, PACKAGINGS, getOil, oilsByIntensity, INTENSITY_LABEL, INTENSITY_DESC, USE_LABEL } from './catalog';
+import { INTENSITIES, JARS, OILS, PACKAGINGS, TREATS, getOil, getTreat, jarPrice, resolveLine, oilsByIntensity, INTENSITY_LABEL, INTENSITY_DESC, USE_LABEL } from './catalog';
 import { CITIES, addDays, availableDays, earliestDay, formatDay, isDeliverable, latestDay, parseDay, toDay, MAX_DAYS_AHEAD } from './delivery';
 import { formatMoney } from './money';
+import { formatWeight } from './weight';
 import { formatLocalPhone, normalizeMoroccanPhone } from './phone';
 import { FREE_DELIVERY_FROM, MAX_ORDER_LITERS, VOLUME_TIERS, discountPct, nextTier, quote } from './pricing';
 import { CartLine, Customer, EMPTY_CUSTOMER, MAX_COUNT_PER_LINE, addLine, buildOrderMessage, cartLiters, newOrderId, removeLine, setLineCount, validateOrder, whatsappUrl } from './order';
@@ -321,4 +322,82 @@ describe('numéro WhatsApp du vendeur', () => {
     for (const bad of [undefined, '', '0612345678', 'abc', '12345', '212612345678901234']) expect(sellerWhatsapp(bad)).toBeNull();
   });
   it('getOil: huile inconnue = undefined', () => { expect(getOil('?')).toBeUndefined(); expect(getOil('saiss-doux')?.intensity).toBe(1); });
+});
+
+describe('amlou et miel', () => {
+  const amlou = TREATS.find((x) => x.kind === 'amlou')!;
+  const honey = TREATS.find((x) => x.kind === 'honey')!;
+  const jar500 = JARS.find((j) => j.grams === 500)!;
+
+  it('catalogue: au moins un amlou et un miel; identifiants uniques (aussi face aux huiles); prix entiers; textes dans les 3 langues', () => {
+    expect(amlou && honey).toBeTruthy();
+    const ids = [...OILS.map((o) => o.id), ...TREATS.map((x) => x.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const x of TREATS) {
+      expect(Number.isInteger(x.pricePerKg) && x.pricePerKg > 0).toBe(true);
+      for (const lang of ['fr', 'ar', 'en'] as const) for (const f of [x.name, x.region, x.blurb]) expect(f[lang].trim().length).toBeGreaterThan(1);
+    }
+    expect(getTreat(amlou.id)).toBe(amlou);
+    expect(getTreat('inconnu')).toBeUndefined();
+  });
+  it('pots: poids entiers, identifiants uniques (aussi face aux bidons), libellé existant; prix du pot = prix du kilo au prorata, entier', () => {
+    const ids = [...JARS.map((j) => j.id), ...PACKAGINGS.map((p) => p.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const j of JARS) { expect(Number.isInteger(j.grams) && j.grams > 0).toBe(true); expect(fr[j.label]).toBeTruthy(); expect(ar[j.label]).toBeTruthy(); }
+    expect(jarPrice(amlou, JARS.find((j) => j.grams === 1000)!)).toBe(amlou.pricePerKg);
+    expect(jarPrice({ ...amlou, pricePerKg: 190 }, jar500)).toBe(95);
+    expect(Number.isInteger(jarPrice({ ...amlou, pricePerKg: 153 }, JARS.find((j) => j.grams === 250)!))).toBe(true);
+  });
+  it('resolveLine: huile, amlou, miel; un mélange (huile + pot) ou un inconnu est refusé', () => {
+    expect(resolveLine(OILS[0].id, 'can5')).toMatchObject({ kind: 'oil', liters: 5, grams: 0 });
+    expect(resolveLine(amlou.id, jar500.id)).toMatchObject({ kind: 'amlou', liters: 0, grams: 500, unitPrice: jarPrice(amlou, jar500) });
+    expect(resolveLine(honey.id, jar500.id)?.kind).toBe('honey');
+    expect(resolveLine(OILS[0].id, jar500.id)).toBeUndefined();
+    expect(resolveLine(amlou.id, 'can5')).toBeUndefined();
+    expect(resolveLine('x', 'y')).toBeUndefined();
+  });
+  it('devis: ni litres ni remise volume pour eux, mais leur montant compte pour la livraison offerte', () => {
+    const oils10: CartLine[] = [{ oilId: OILS[0].id, packagingId: 'can10', count: 1 }]; // 10 L: palier à 5 %
+    const treats: CartLine[] = [{ oilId: amlou.id, packagingId: jar500.id, count: 2 }];
+    const only = quote(treats, 'casablanca');
+    expect(only.liters).toBe(0);
+    expect(only.grams).toBe(1000);
+    expect(only.pct).toBe(0);
+    expect(only.subtotal).toBe(jarPrice(amlou, jar500) * 2);
+    const oilOnly = quote(oils10, 'casablanca');
+    const mixed = quote([...oils10, ...treats], 'casablanca');
+    expect(mixed.liters).toBe(10);
+    expect(mixed.discount).toBe(oilOnly.discount); // la remise ne porte que sur l'huile
+    expect(mixed.afterDiscount).toBe(oilOnly.afterDiscount + only.subtotal);
+    const big = quote([{ oilId: amlou.id, packagingId: 'jar1000', count: 50 }], 'casablanca');
+    expect(big.freeDelivery).toBe(amlou.pricePerKg * 50 >= FREE_DELIVERY_FROM);
+  });
+  it('panier: ils ne comptent pas dans les 200 L; seul le plafond par ligne s\'applique; fusion de la même ligne', () => {
+    const full = addLine([], { oilId: OILS[0].id, packagingId: 'can20', count: 10 }); // 200 L: l'huile est au maximum
+    expect(cartLiters(full)).toBe(MAX_ORDER_LITERS);
+    const withTreat = addLine(full, { oilId: amlou.id, packagingId: jar500.id, count: 3 });
+    expect(withTreat).toHaveLength(2);
+    expect(cartLiters(withTreat)).toBe(MAX_ORDER_LITERS);
+    expect(addLine(withTreat, { oilId: amlou.id, packagingId: jar500.id, count: 2 })[1].count).toBe(5);
+    expect(addLine([], { oilId: amlou.id, packagingId: jar500.id, count: 9999 })[0].count).toBe(MAX_COUNT_PER_LINE);
+    expect(setLineCount(withTreat, 1, 9999)[1].count).toBe(MAX_COUNT_PER_LINE);
+    expect(setLineCount(withTreat, 1, 0)).toHaveLength(1);
+    expect(validateOrder(withTreat, { name: 'Amina', phone: '0612345678', cityId: 'casablanca', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' }, '2026-11-23')).toEqual([]);
+  });
+  it('message: poids lisible, pas de litres ni d\'intensité pour un pot', () => {
+    const c: Customer = { name: 'Amina', phone: '0612345678', cityId: 'casablanca', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' };
+    const msg = buildOrderMessage(quote([{ oilId: amlou.id, packagingId: jar500.id, count: 3 }, { oilId: honey.id, packagingId: 'jar250', count: 1 }], 'casablanca'), c, 'ZT-1', 'fr');
+    expect(msg).toContain(`• ${amlou.name.fr} — 3 × Pot 500 g = 1,5 kg — ${formatMoney(jarPrice(amlou, jar500) * 3, 'fr')}`);
+    expect(msg).toContain(`• ${honey.name.fr} — 1 × Pot 250 g = 250 g`);
+    expect(msg).not.toMatch(/ L —|Remise/);
+  });
+  it('poids: grammes sous 1 kg, kilos au-dessus, virgule selon la langue', () => {
+    expect(formatWeight(250, 'fr')).toBe('250 g');
+    expect(formatWeight(1000, 'fr')).toBe('1 kg');
+    expect(formatWeight(1500, 'fr')).toBe('1,5 kg');
+    expect(formatWeight(1500, 'en')).toBe('1.5 kg');
+    expect(formatWeight(1500, 'ar')).toBe('1٫5 كغ');
+    expect(formatWeight(250, 'ar')).toBe('250 غ');
+    expect(formatWeight(NaN, 'fr')).toBe('0 g');
+  });
 });

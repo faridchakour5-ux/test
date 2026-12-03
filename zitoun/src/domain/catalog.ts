@@ -1,6 +1,6 @@
 import { Lang, StringKey } from '../i18n/strings';
 
-// ⚠️ EXEMPLES À REMPLACER: noms, régions, acidités, années de récolte et PRIX (en dirhams le litre) sont fictifs.
+// ⚠️ EXEMPLES À REMPLACER: noms, régions, acidités, années de récolte et PRIX (en dirhams le litre, ou le kilo pour l'amlou et le miel) sont fictifs.
 // Modifier cette liste suffit à changer le catalogue de l'application.
 export type Intensity = 1 | 2 | 3 | 4 | 5;
 export type UseId = 'salad' | 'cooking' | 'tajine' | 'grill' | 'bread' | 'care';
@@ -45,3 +45,48 @@ export const PACKAGINGS: Packaging[] = [
   { id: 'can20', liters: 20, extraPerLiter: 0, label: 'can20' },
 ];
 export const getPackaging = (id: string): Packaging | undefined => PACKAGINGS.find((p) => p.id === id);
+
+// ── Amlou et miel ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// Vendus en pots (250 g, 500 g, 1 kg), au prix du kilo. Ils ne comptent PAS dans les litres: pas de remise volume pour eux,
+// mais leur montant compte pour la livraison offerte.
+export type TreatKind = 'amlou' | 'honey';
+export interface Treat { id: string; kind: TreatKind; name: Bilingual; region: Bilingual; blurb: Bilingual; pricePerKg: number }
+
+export const TREATS: Treat[] = [
+  { id: 'amlou-argan', kind: 'amlou', name: { fr: 'Amlou à l\'argan', ar: 'أملو بالأركان', en: 'Argan Amlou' }, region: { fr: 'Souss', ar: 'سوس', en: 'Souss' }, blurb: { fr: 'Argan grillé, amandes et miel. À tartiner sur du pain chaud.', ar: 'أركان محمص ولوز وعسل. للدهن على الخبز الساخن.', en: 'Roasted argan, almonds and honey. Spread it on warm bread.' }, pricePerKg: 190 },
+  { id: 'miel-thym', kind: 'honey', name: { fr: 'Miel de thym', ar: 'عسل الزعتر', en: 'Thyme Honey' }, region: { fr: 'Haut Atlas', ar: 'الأطلس الكبير', en: 'High Atlas' }, blurb: { fr: 'Miel ambré et parfumé, au goût de montagne.', ar: 'عسل عنبري عطري بنكهة الجبل.', en: 'Amber, fragrant honey with a mountain taste.' }, pricePerKg: 220 },
+  { id: 'miel-oranger', kind: 'honey', name: { fr: 'Miel de fleurs d\'oranger', ar: 'عسل زهر البرتقال', en: 'Orange Blossom Honey' }, region: { fr: 'Oriental', ar: 'الجهة الشرقية', en: 'Oriental' }, blurb: { fr: 'Miel clair et doux, avec un léger parfum de fleurs.', ar: 'عسل فاتح وحلو بعطر الزهور الخفيف.', en: 'Light, sweet honey with a gentle floral scent.' }, pricePerKg: 160 },
+];
+export const getTreat = (id: string): Treat | undefined => TREATS.find((x) => x.id === id);
+
+export interface Jar { id: string; grams: number; label: StringKey }
+export const JARS: Jar[] = [
+  { id: 'jar250', grams: 250, label: 'jar250' },
+  { id: 'jar500', grams: 500, label: 'jar500' },
+  { id: 'jar1000', grams: 1000, label: 'jar1000' },
+];
+export const getJar = (id: string): Jar | undefined => JARS.find((j) => j.id === id);
+// Prix d'un pot, en dirhams entiers.
+export const jarPrice = (treat: Treat, jar: Jar): number => Math.round((treat.pricePerKg * jar.grams) / 1000);
+
+// Une ligne de commande (`oilId` = identifiant du produit: une huile, un amlou ou un miel) vue de la même façon pour tout le monde.
+// Renvoie undefined si le produit ou son conditionnement n'existe plus (catalogue modifié, sauvegarde ancienne).
+export type ProductKind = 'oil' | TreatKind;
+export interface ResolvedLine {
+  kind: ProductKind;
+  name: Bilingual;
+  packLabel: StringKey;
+  liters: number; // par conditionnement (0 pour l'amlou et le miel)
+  grams: number; // par conditionnement (0 pour l'huile)
+  unitPrice: number; // prix d'un conditionnement
+  intensity?: Intensity;
+}
+export function resolveLine(productId: string, packagingId: string): ResolvedLine | undefined {
+  const oil = getOil(productId);
+  const pack = getPackaging(packagingId);
+  if (oil && pack) return { kind: 'oil', name: oil.name, packLabel: pack.label, liters: pack.liters, grams: 0, unitPrice: (oil.pricePerLiter + pack.extraPerLiter) * pack.liters, intensity: oil.intensity };
+  const treat = getTreat(productId);
+  const jar = getJar(packagingId);
+  if (treat && jar) return { kind: treat.kind, name: treat.name, packLabel: jar.label, liters: 0, grams: jar.grams, unitPrice: jarPrice(treat, jar) };
+  return undefined;
+}

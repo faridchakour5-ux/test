@@ -23,6 +23,10 @@ describe('relecture de la sauvegarde', () => {
     expect(lines).toEqual([{ oilId: 'saiss-doux', packagingId: 'can5', count: 5 }, { oilId: 'rif-intense', packagingId: 'can20', count: 50 }]);
     expect(normalizeLines('pas une liste')).toEqual([]);
   });
+  it('lignes d\'amlou et de miel: gardées avec leur pot; un pot sur une huile (ou un bidon sur un miel) est écarté', () => {
+    expect(normalizeLines([{ oilId: 'amlou-argan', packagingId: 'jar500', count: 2 }, { oilId: 'miel-thym', packagingId: 'jar250', count: 1 }, { oilId: 'saiss-doux', packagingId: 'jar500', count: 1 }, { oilId: 'miel-thym', packagingId: 'can5', count: 1 }]))
+      .toEqual([{ oilId: 'amlou-argan', packagingId: 'jar500', count: 2 }, { oilId: 'miel-thym', packagingId: 'jar250', count: 1 }]);
+  });
   it('client: textes tronqués aux longueurs permises; la date et la remarque ne sont JAMAIS gardées (elles seraient périmées)', () => {
     const d = normalizeData({ customer: { name: 'x'.repeat(500), phone: '0612345678', cityId: 'rabat', address: 'y'.repeat(900), day: '2026-11-25', slot: 'morning', note: 'sonner' } }, base);
     expect(d.customer.name).toHaveLength(60);

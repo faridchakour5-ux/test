@@ -1,5 +1,5 @@
 import { CartLine, Customer, EMPTY_CUSTOMER, MAX_COUNT_PER_LINE } from '../domain/order';
-import { getOil, getPackaging } from '../domain/catalog';
+import { resolveLine } from '../domain/catalog';
 import { SLOTS, parseDay } from '../domain/delivery';
 import { Lang, LANGS, deviceLang } from '../i18n/strings';
 import { DEFAULT_PALETTE, PALETTE_IDS, PaletteId } from '../theme/palettes';
@@ -35,8 +35,8 @@ export function normalizeLines(raw: unknown): CartLine[] {
     const oilId = str(l.oilId, 60);
     const packagingId = str(l.packagingId, 60);
     const count = Math.floor(num(l.count));
-    // Une huile ou un conditionnement qui n'existe plus au catalogue est écarté.
-    if (!getOil(oilId) || !getPackaging(packagingId) || count < 1) continue;
+    // Un produit ou un conditionnement qui n'existe plus au catalogue est écarté.
+    if (!resolveLine(oilId, packagingId) || count < 1) continue;
     const same = out.find((x) => x.oilId === oilId && x.packagingId === packagingId);
     if (same) same.count = Math.min(MAX_COUNT_PER_LINE, same.count + count);
     else out.push({ oilId, packagingId, count: Math.min(MAX_COUNT_PER_LINE, count) });

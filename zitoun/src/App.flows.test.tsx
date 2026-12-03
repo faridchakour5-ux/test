@@ -267,6 +267,36 @@ describe('panier et navigation', () => {
     expect(saved).toMatchObject({ lang: 'ar', palette: 'majorelle', textSize: 'large', appearance: 'dark' });
   });
 
+  it('amlou et miel: choisir un pot, le panier à part des litres, message au vendeur avec le poids', async () => {
+    await boot();
+    await press('start-order');
+    await press('treat-amlou-argan');
+    await press('pack-jar1000');
+    await press('plus'); // 2 pots de 1 kg
+    expect(await screen.findByText(t('fr', 'weightTotal').replace('{weight}', '2 kg'))).toBeTruthy();
+    await press('add-to-order');
+    expect(await screen.findByTestId('cart')).toBeTruthy();
+    expect(screen.getByText(/2 × Pot 1 kg · 2 kg/)).toBeTruthy();
+    await press('add-another');
+    await press('treat-miel-thym');
+    await press('add-to-order'); // 1 pot de 500 g (par défaut)
+    await press('cart-next');
+    await fillDelivery();
+    await press('delivery-next');
+    await press('send-whatsapp');
+    await waitFor(() => expect(openURL).toHaveBeenCalledTimes(1));
+    const message = decodeURIComponent((openURL.mock.calls[0][0] as string).split('?text=')[1]);
+    for (const part of ['Amlou à l\'argan', '2 × Pot 1 kg = 2 kg', 'Miel de thym', '1 × Pot 500 g = 500 g']) expect(message).toContain(part);
+    expect(message).not.toContain('Remise');
+  });
+
+  it('un panier avec seulement de l\'amlou propose quand même « Votre commande » sur l\'accueil', async () => {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ cart: [{ oilId: 'miel-oranger', packagingId: 'jar250', count: 1 }] }));
+    await boot();
+    await press('resume-order');
+    expect(await screen.findByTestId('cart')).toBeTruthy();
+  });
+
   it('langue choisie dès l\'accueil (arabe, anglais), sauvegardée', async () => {
     await boot();
     await press('home-lang-en');

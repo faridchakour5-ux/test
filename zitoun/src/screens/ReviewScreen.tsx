@@ -8,6 +8,7 @@ import { formatMoney } from '../domain/money';
 import { CartLine, Customer } from '../domain/order';
 import { formatLocalPhone, normalizeMoroccanPhone } from '../domain/phone';
 import { quote } from '../domain/pricing';
+import { formatWeight } from '../domain/weight';
 import { useLang } from '../i18n/LangContext';
 import { pick } from '../i18n/strings';
 import { useTheme } from '../theme/ThemeProvider';
@@ -38,9 +39,9 @@ export function ReviewScreen({ cart, customer, error, sending, onBack, onSend }:
       <ZText variant="title">{t('review')}</ZText>
       <View style={{ gap: 16 }}>
         {q.lines.map((l) => (
-          <View key={`${l.oil.id}-${l.packaging.id}`} style={{ gap: 2 }}>
-            <TotalRow label={pick(l.oil.name, lang)} value={money(l.total)} strong />
-            <ZText variant="small">{l.count} × {t(l.packaging.label)} · {tf('litersShort', { liters: l.liters })}</ZText>
+          <View key={`${l.id}-${l.packagingId}`} style={{ gap: 2 }}>
+            <TotalRow label={pick(l.name, lang)} value={money(l.total)} strong />
+            <ZText variant="small">{l.count} × {t(l.packLabel)} · {l.kind === 'oil' ? tf('litersShort', { liters: l.liters }) : formatWeight(l.grams, lang)}</ZText>
           </View>
         ))}
       </View>

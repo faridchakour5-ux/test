@@ -7,6 +7,7 @@ import { ZText } from '../components/ZText';
 import { formatMoney } from '../domain/money';
 import { CartLine, MAX_COUNT_PER_LINE } from '../domain/order';
 import { MAX_ORDER_LITERS, nextTier, quote } from '../domain/pricing';
+import { formatWeight } from '../domain/weight';
 import { useLang } from '../i18n/LangContext';
 import { rowDirection } from '../i18n/layout';
 import { pick } from '../i18n/strings';
@@ -41,7 +42,7 @@ export function CartScreen({ cart, onBack, onChangeCount, onRemove, onAddAnother
 
   if (q.lines.length === 0) {
     return (
-      <Screen testID="cart" onBack={onBack} footer={<Button testID="add-another" label={t('chooseOil')} onPress={onAddAnother} />}>
+      <Screen testID="cart" onBack={onBack} footer={<Button testID="add-another" label={t('productsTitle')} onPress={onAddAnother} />}>
         <ZText variant="title">{t('yourOrder')}</ZText>
         <ZText muted>{t('emptyOrder')}</ZText>
       </Screen>
@@ -59,16 +60,16 @@ export function CartScreen({ cart, onBack, onChangeCount, onRemove, onAddAnother
       <ZText variant="title">{t('yourOrder')}</ZText>
       <View style={{ gap: 20 }}>
         {cart.map((line, index) => {
-          const ql = q.lines.find((l) => l.oil.id === line.oilId && l.packaging.id === line.packagingId);
+          const ql = q.lines.find((l) => l.id === line.oilId && l.packagingId === line.packagingId);
           if (!ql) return null;
-          const others = q.liters - ql.liters;
-          const max = Math.max(1, Math.min(MAX_COUNT_PER_LINE, Math.floor((MAX_ORDER_LITERS - others) / ql.packaging.liters)));
+          const litersPerPack = ql.liters / ql.count; // 0 pour l'amlou et le miel: seul le plafond par ligne s'applique
+          const max = Math.max(1, Math.min(MAX_COUNT_PER_LINE, litersPerPack > 0 ? Math.floor((MAX_ORDER_LITERS - (q.liters - ql.liters)) / litersPerPack) : MAX_COUNT_PER_LINE));
           return (
             <View key={`${line.oilId}-${line.packagingId}`} style={{ gap: 12 }} testID={`line-${index}`}>
               <View style={{ flexDirection: rowDirection(lang), justifyContent: 'space-between', gap: 12 }}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <ZText variant="heading">{pick(ql.oil.name, lang)}</ZText>
-                  <ZText variant="small">{ql.count} × {t(ql.packaging.label)} · {tf('litersShort', { liters: ql.liters })}</ZText>
+                  <ZText variant="heading">{pick(ql.name, lang)}</ZText>
+                  <ZText variant="small">{ql.count} × {t(ql.packLabel)} · {ql.kind === 'oil' ? tf('litersShort', { liters: ql.liters }) : formatWeight(ql.grams, lang)}</ZText>
                 </View>
                 <ZText variant="price">{money(ql.total)}</ZText>
               </View>

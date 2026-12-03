@@ -1,27 +1,31 @@
 import { Lang, pick, t, tf } from '../i18n/strings';
 import { SHOP_NAME } from '../config/shop';
-import { INTENSITY_LABEL, getOil, getPackaging } from './catalog';
+import { INTENSITY_LABEL, resolveLine } from './catalog';
 import { SLOTS, Slot, formatDay, getCity, isDeliverable } from './delivery';
 import { formatMoney } from './money';
 import { formatLocalPhone, normalizeMoroccanPhone } from './phone';
 import { MAX_ORDER_LITERS, Quote, quote } from './pricing';
+import { formatWeight } from './weight';
 
+// `oilId` = identifiant du produit (une huile, un amlou ou un miel): le nom est gardé tel quel pour ne pas casser les sauvegardes.
 export interface CartLine { oilId: string; packagingId: string; count: number }
 export const MAX_COUNT_PER_LINE = 50;
 
 const sameLine = (a: CartLine, b: CartLine) => a.oilId === b.oilId && a.packagingId === b.packagingId;
-const litersOf = (l: CartLine) => (getPackaging(l.packagingId)?.liters ?? 0) * l.count;
+const litersOf = (l: CartLine) => (resolveLine(l.oilId, l.packagingId)?.liters ?? 0) * l.count;
+// Combien de conditionnements de plus tiennent encore: limité par les litres d'huile (0 litre pour l'amlou et le miel: seul le plafond par ligne s'applique).
+const roomFor = (cart: CartLine[], liters: number, skip = 0) => (liters > 0 ? Math.floor((MAX_ORDER_LITERS - (cartLiters(cart) - skip)) / liters) : MAX_COUNT_PER_LINE);
 export const cartLiters = (cart: CartLine[]): number => cart.reduce((s, l) => s + litersOf(l), 0);
 export const cartCount = (cart: CartLine[]): number => cart.reduce((s, l) => s + l.count, 0);
 
 // Ajoute une ligne (fusionne avec la même huile + même conditionnement). Ne dépasse jamais MAX_ORDER_LITERS: la ligne est
 // réduite au nombre qui rentre encore (peut valoir 0: rien n'est ajouté).
 export function addLine(cart: CartLine[], line: CartLine): CartLine[] {
-  const pack = getPackaging(line.packagingId);
+  const r = resolveLine(line.oilId, line.packagingId);
   const count = Math.floor(Number(line.count));
-  if (!pack || !getOil(line.oilId) || !Number.isFinite(count) || count < 1) return cart;
+  if (!r || !Number.isFinite(count) || count < 1) return cart;
   const existing = cart.find((l) => sameLine(l, line));
-  const room = Math.floor((MAX_ORDER_LITERS - cartLiters(cart)) / pack.liters);
+  const room = roomFor(cart, r.liters);
   const add = Math.min(count, room, MAX_COUNT_PER_LINE - (existing?.count ?? 0));
   if (add < 1) return cart;
   return existing
@@ -35,10 +39,9 @@ export function setLineCount(cart: CartLine[], index: number, count: number): Ca
   if (!line) return cart;
   const wanted = Math.floor(Number(count));
   if (!Number.isFinite(wanted) || wanted < 1) return cart.filter((_, i) => i !== index);
-  const pack = getPackaging(line.packagingId);
-  if (!pack) return cart.filter((_, i) => i !== index);
-  const others = cartLiters(cart) - litersOf(line);
-  const max = Math.min(MAX_COUNT_PER_LINE, Math.floor((MAX_ORDER_LITERS - others) / pack.liters));
+  const r = resolveLine(line.oilId, line.packagingId);
+  if (!r) return cart.filter((_, i) => i !== index);
+  const max = Math.min(MAX_COUNT_PER_LINE, roomFor(cart, r.liters, litersOf(line)));
   return cart.map((l, i) => (i === index ? { ...l, count: Math.max(1, Math.min(wanted, max)) } : l));
 }
 
@@ -106,7 +109,9 @@ export function buildOrderMessage(q: Quote, c: Customer, id: string, lang: Lang)
     `${t(lang, 'yourOrder')} :`,
   ];
   for (const l of q.lines) {
-    out.push(`• ${pick(l.oil.name, lang)} (${t(lang, INTENSITY_LABEL[l.oil.intensity])}) — ${l.count} × ${t(lang, l.packaging.label)} = ${tf(lang, 'litersShort', { liters: l.liters })} — ${money(l.total)}`);
+    const quantity = l.kind === 'oil' ? tf(lang, 'litersShort', { liters: l.liters }) : formatWeight(l.grams, lang);
+    const detail = l.intensity ? ` (${t(lang, INTENSITY_LABEL[l.intensity])})` : '';
+    out.push(`• ${pick(l.name, lang)}${detail} — ${l.count} × ${t(lang, l.packLabel)} = ${quantity} — ${money(l.total)}`);
   }
   out.push('', `${t(lang, 'subtotal')} : ${money(q.subtotal)}`);
   if (q.pct > 0) out.push(`${tf(lang, 'volumeDiscount', { pct: q.pct })} : −${money(q.discount)}`);

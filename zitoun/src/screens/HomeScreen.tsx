@@ -14,10 +14,10 @@ import { useLang } from '../i18n/LangContext';
 import { rowDirection } from '../i18n/layout';
 import { useTheme } from '../theme/ThemeProvider';
 
-interface Props { cartLiters: number; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void; onLang: (l: Lang) => void }
+interface Props { cartLiters: number; cartItems: number; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void; onLang: (l: Lang) => void }
 
 // Accueil volontairement vide: une marque, une phrase, une seule action.
-export function HomeScreen({ cartLiters, onOrder, onResume, onOrders, onSettings, onLang }: Props) {
+export function HomeScreen({ cartLiters, cartItems, onOrder, onResume, onOrders, onSettings, onLang }: Props) {
   const { colors } = useTheme();
   const { lang, t, tf } = useLang();
   const iconButton = (label: string, onPress: () => void, icon: React.ReactNode, testID: string) => (
@@ -36,7 +36,7 @@ export function HomeScreen({ cartLiters, onOrder, onResume, onOrders, onSettings
       footer={
         <>
           <Button testID="start-order" label={t('order')} onPress={onOrder} />
-          {cartLiters > 0 ? <Button testID="resume-order" variant="text" label={`${t('yourOrder')} · ${tf('litersShort', { liters: cartLiters })}`} onPress={onResume} /> : null}
+          {cartItems > 0 ? <Button testID="resume-order" variant="text" label={cartLiters > 0 ? `${t('yourOrder')} · ${tf('litersShort', { liters: cartLiters })}` : t('yourOrder')} onPress={onResume} /> : null}
         </>
       }
     >

@@ -20,11 +20,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Deux étapes séparées (méthode recommandée par GitHub): « build » fabrique le site, « deploy » le publie.
+  # En une seule étape, la publication cherchait parfois le site une fraction de seconde trop tôt (« No artifacts named github-pages »).
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     defaults:
       run:
         working-directory: zitoun
@@ -46,5 +45,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: zitoun/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

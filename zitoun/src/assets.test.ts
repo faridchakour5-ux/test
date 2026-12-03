@@ -25,3 +25,23 @@ describe('images de l\'application', () => {
     expect(size('assets/android-icon-monochrome.png').alpha).toBe(true);
   });
 });
+
+describe('photos des produits', () => {
+  const jpegSize = (rel: string) => {
+    const b = fs.readFileSync(path.join(dir, rel));
+    expect(b[0] === 0xff && b[1] === 0xd8).toBe(true); // JPEG
+    for (let i = 2; i < b.length - 9;) { // cherche l'en-tête de l'image (SOF0/SOF2): hauteur puis largeur
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m === 0xc0 || m === 0xc2) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7), bytes: b.length };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+    throw new Error(`taille introuvable: ${rel}`);
+  };
+  it('chaque catégorie (huile, amlou, miel) a sa photo: JPEG paysage, assez grande et légère (< 300 Ko)', () => {
+    for (const k of ['oil', 'amlou', 'honey']) {
+      const s = jpegSize(`assets/photos/${k}.jpg`);
+      expect([k, s.w >= 800 && s.w > s.h && s.bytes < 300_000]).toEqual([k, true]);
+    }
+  });
+});

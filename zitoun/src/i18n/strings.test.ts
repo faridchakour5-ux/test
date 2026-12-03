@@ -16,7 +16,7 @@ describe('textes', () => {
     });
   }
   it('l\'anglais est vraiment traduit (pas une copie du français)', () => {
-    const same = (Object.keys(fr) as (keyof typeof fr)[]).filter((k) => en[k] === fr[k] && !/^\{|^Zitoun$|^Total$|^Normal$|^Intense$|^Tajine$|06 12|L$/.test(fr[k]));
+    const same = (Object.keys(fr) as (keyof typeof fr)[]).filter((k) => en[k] === fr[k] && !/^\{|^Zitoun$|^Amlou$|^Total$|^Normal$|^Intense$|^Tajine$|06 12|L$/.test(fr[k]));
     expect(same).toEqual([]);
   });
   it('t: repli sur le français, tf remplace les variables', () => {

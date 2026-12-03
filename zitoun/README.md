@@ -14,6 +14,7 @@ Français, arabe (droite à gauche) et anglais, au choix dès l'accueil, fond cr
 ## ⚠️ À remplacer par VOS vraies informations
 Tout est dans le code, en clair, avec des **exemples fictifs**:
 - `src/domain/catalog.ts`: vos huiles (nom, région, variété, intensité 1-5, acidité, récolte, **prix au litre**), les conditionnements (supplément par litre), et l'**amlou et le miel** (`TREATS`: nom, région, description, **prix au kilo**; vendus en pots de 250 g, 500 g ou 1 kg). L'amlou et le miel ne comptent pas dans les litres et n'ont pas la remise volume, mais leur montant compte pour la livraison offerte.
+- `assets/photos/`: les photos des catégories (`oil.jpg`, `amlou.jpg`, `honey.jpg`). ⚠️ Ce sont des illustrations PROVISOIRES: remplacez-les par vos vraies photos (même nom, paysage 4:3, JPEG, moins de 300 Ko). Pour une photo propre à un produit, ajoutez-la dans `src/components/photos.ts` (`PRODUCT_PHOTOS`).
 - `src/domain/delivery.ts`: villes desservies, **frais de livraison**, délai minimal.
 - `src/domain/pricing.ts`: paliers de remise, seuil de livraison offerte (`FREE_DELIVERY_FROM`), plafond par commande.
 - `src/config/shop.ts`: nom de la boutique, langue du message envoyé au vendeur.

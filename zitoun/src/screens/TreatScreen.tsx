@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '../components/Button';
 import { Chip } from '../components/Chip';
+import { PhotoCard } from '../components/PhotoCard';
+import { photoFor } from '../components/photos';
 import { Screen, Divider } from '../components/Screen';
 import { Stepper } from '../components/Stepper';
 import { ZText } from '../components/ZText';
@@ -31,6 +33,7 @@ export function TreatScreen({ treatId, onBack, onAdd }: Props) {
       onBack={onBack}
       footer={<Button testID="add-to-order" label={`${t('addToOrder')} · ${formatMoney(total, lang)}`} onPress={() => onAdd({ oilId: treat.id, packagingId: jar.id, count })} />}
     >
+      <PhotoCard photo={photoFor(treat.id, treat.kind)} height={220} />
       <View style={{ gap: 12 }}>
         <ZText variant="display">{pick(treat.name, lang)}</ZText>
         <ZText>{pick(treat.blurb, lang)}</ZText>

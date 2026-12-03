@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { Button } from '../components/Button';
 import { Chip } from '../components/Chip';
 import { IntensityMeter } from '../components/IntensityMeter';
+import { PhotoCard } from '../components/PhotoCard';
+import { photoFor } from '../components/photos';
 import { Screen, Divider } from '../components/Screen';
 import { Stepper } from '../components/Stepper';
 import { ZText } from '../components/ZText';
@@ -44,6 +46,7 @@ export function OilScreen({ oilId, cartLiters, onBack, onAdd }: Props) {
       onBack={onBack}
       footer={<Button testID="add-to-order" disabled={full} label={`${t('addToOrder')} · ${formatMoney(total, lang)}`} onPress={() => onAdd({ oilId: oil.id, packagingId: pack.id, count: safeCount })} />}
     >
+      <PhotoCard photo={photoFor(oil.id, 'oil')} height={220} />
       <View style={{ gap: 12 }}>
         <IntensityMeter level={oil.intensity} />
         <ZText variant="display">{pick(oil.name, lang)}</ZText>

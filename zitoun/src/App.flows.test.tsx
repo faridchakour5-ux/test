@@ -25,6 +25,7 @@ afterEach(async () => { cleanup(); jest.restoreAllMocks(); delete process.env.TE
 
 async function orderOneOil() {
   await press('start-order');
+  await press('cat-oil');
   await press('oil-saiss-doux');
   await press('pack-can5');
   await press('plus'); // 2 × 5 L = 10 L
@@ -125,6 +126,7 @@ describe('parcours de commande', () => {
   it('fiche huile: acidité, récolte, variété et prix au litre du conditionnement choisi', async () => {
     await boot();
     await press('start-order');
+    await press('cat-oil');
     await press('oil-rif-intense');
     expect(await screen.findByText(/0,5 %/)).toBeTruthy();
     expect(screen.getByText(t('fr', 'acidityLabel'))).toBeTruthy();
@@ -205,10 +207,12 @@ describe('panier et navigation', () => {
   it('ajouter une autre huile fusionne le total de litres (la remise suit le TOTAL)', async () => {
     await boot();
     await press('start-order');
-    await press('oil-saiss-doux');
+    await press('cat-oil');
+  await press('oil-saiss-doux');
     await press('pack-can5');
     await press('add-to-order'); // 5 L
     await press('add-another');
+    await press('cat-oil');
     await press('oil-rif-intense');
     await press('pack-can5');
     await press('add-to-order'); // 5 L de plus = 10 L: -5 %
@@ -218,7 +222,8 @@ describe('panier et navigation', () => {
   it('retirer la dernière ligne: commande vide, on peut en recommencer une', async () => {
     await boot();
     await press('start-order');
-    await press('oil-saiss-doux');
+    await press('cat-oil');
+  await press('oil-saiss-doux');
     await press('add-to-order');
     await fireEvent.press(await screen.findByLabelText(t('fr', 'remove')));
     expect(await screen.findByText(t('fr', 'emptyOrder'))).toBeTruthy();
@@ -270,6 +275,7 @@ describe('panier et navigation', () => {
   it('amlou et miel: choisir un pot, le panier à part des litres, message au vendeur avec le poids', async () => {
     await boot();
     await press('start-order');
+    await press('cat-amlou');
     await press('treat-amlou-argan');
     await press('pack-jar1000');
     await press('plus'); // 2 pots de 1 kg
@@ -278,6 +284,7 @@ describe('panier et navigation', () => {
     expect(await screen.findByTestId('cart')).toBeTruthy();
     expect(screen.getByText(/2 × Pot 1 kg · 2 kg/)).toBeTruthy();
     await press('add-another');
+    await press('cat-honey');
     await press('treat-miel-thym');
     await press('add-to-order'); // 1 pot de 500 g (par défaut)
     await press('cart-next');

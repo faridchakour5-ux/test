@@ -14,6 +14,8 @@ import { DoneScreen } from './src/screens/DoneScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { OilScreen } from './src/screens/OilScreen';
 import { TreatScreen } from './src/screens/TreatScreen';
+import { CategoryScreen } from './src/screens/CategoryScreen';
+import { ProductKind } from './src/domain/catalog';
 import { OilsScreen } from './src/screens/OilsScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
 import { ReviewScreen } from './src/screens/ReviewScreen';
@@ -22,7 +24,7 @@ import { useAppData } from './src/state/useAppData';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
 type Route =
-  | { name: 'home' } | { name: 'oils' } | { name: 'oil'; oilId: string } | { name: 'treat'; treatId: string } | { name: 'cart' } | { name: 'delivery' } | { name: 'review' }
+  | { name: 'home' } | { name: 'oils' } | { name: 'oil'; oilId: string } | { name: 'treat'; treatId: string } | { name: 'category'; kind: ProductKind } | { name: 'cart' } | { name: 'delivery' } | { name: 'review' }
   | { name: 'done'; id: string; message: string; opened: boolean; demo: boolean } | { name: 'orders' } | { name: 'settings' };
 
 // `clock` est injectable: les tests fixent « aujourd'hui » (les dates de livraison en dépendent).
@@ -92,7 +94,10 @@ function Root({ app, clock }: { app: ReturnType<typeof useAppData>; clock: () =>
   let screen: React.ReactNode;
   switch (route.name) {
     case 'oils':
-      screen = <OilsScreen onBack={pop} onPick={(oilId) => push({ name: 'oil', oilId })} onPickTreat={(treatId) => push({ name: 'treat', treatId })} />;
+      screen = <OilsScreen onBack={pop} onCategory={(kind) => push({ name: 'category', kind })} />;
+      break;
+    case 'category':
+      screen = <CategoryScreen kind={route.kind} onBack={pop} onPickOil={(oilId) => push({ name: 'oil', oilId })} onPickTreat={(treatId) => push({ name: 'treat', treatId })} />;
       break;
     case 'oil':
       screen = <OilScreen oilId={route.oilId} cartLiters={cartLiters(data.cart)} onBack={pop} onAdd={(line) => { app.addToCart(line); setStack((s) => [...s.slice(0, -1), { name: 'cart' }]); }} />;

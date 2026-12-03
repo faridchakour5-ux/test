@@ -3,8 +3,8 @@ import { StringKey } from './fr';
 // English texts. To be reviewed by a native speaker before publication.
 export const en: Record<StringKey, string> = {
   appName: 'Zitoun',
-  tagline: 'Olive oil from Morocco',
-  homeSub: 'Choose the intensity, the litres and the day. We deliver.',
+  tagline: 'Olive oil, amlou and honey from Morocco',
+  homeSub: 'Choose your products and the day. We deliver.',
   order: 'Order',
   myOrders: 'My orders',
   settings: 'Settings',

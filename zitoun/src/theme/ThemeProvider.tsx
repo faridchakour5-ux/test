@@ -26,19 +26,20 @@ export interface Theme {
   minTouch: number;
   radius: number;
   font: (size: number) => number;
+  scriptFonts: boolean; // les polices manuscrites sont chargées (sinon: police à empattement en attendant)
 }
 
-export function buildTheme(isDark: boolean, paletteId: PaletteId = DEFAULT_PALETTE, textSize: TextSize = 'normal'): Theme {
+export function buildTheme(isDark: boolean, paletteId: PaletteId = DEFAULT_PALETTE, textSize: TextSize = 'normal', scriptFonts = false): Theme {
   const entry = PALETTE_DICTIONARY[paletteId] ?? PALETTE_DICTIONARY[DEFAULT_PALETTE];
   const s = SCALE[textSize] ?? SCALE.normal;
-  return { colors: isDark ? entry.dark : entry.light, isDark, fontScale: s.fontScale, minTouch: s.minTouch, radius: 20, font: (size) => Math.round(size * s.fontScale) };
+  return { colors: isDark ? entry.dark : entry.light, isDark, fontScale: s.fontScale, minTouch: s.minTouch, radius: 20, font: (size) => Math.round(size * s.fontScale), scriptFonts };
 }
 
 const ThemeContext = createContext<Theme>(buildTheme(false));
 
-export function ThemeProvider({ paletteId = DEFAULT_PALETTE, textSize = 'normal', appearance = DEFAULT_APPEARANCE, children }: { paletteId?: PaletteId; textSize?: TextSize; appearance?: Appearance; children: React.ReactNode }) {
+export function ThemeProvider({ paletteId = DEFAULT_PALETTE, textSize = 'normal', appearance = DEFAULT_APPEARANCE, scriptFonts = false, children }: { paletteId?: PaletteId; textSize?: TextSize; appearance?: Appearance; scriptFonts?: boolean; children: React.ReactNode }) {
   const isDark = resolveDark(appearance, useColorScheme());
-  const theme = useMemo(() => buildTheme(isDark, paletteId, textSize), [isDark, paletteId, textSize]);
+  const theme = useMemo(() => buildTheme(isDark, paletteId, textSize, scriptFonts), [isDark, paletteId, textSize, scriptFonts]);
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
 

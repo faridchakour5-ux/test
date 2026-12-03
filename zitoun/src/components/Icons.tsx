@@ -44,6 +44,57 @@ export function OliveBranch({ width = 240 }: { width?: number }) {
   );
 }
 
+// Nature morte au trait pour l'accueil: un rameau d'olivier, un bol d'amlou (avec sa cuillère) et un pot de miel (avec sa louche).
+// Même style que le rameau: trait fin aux couleurs du thème, remplissages très légers. Positions fixes.
+const SMALL_LEAVES = [
+  { x: 22, y: 78, a: -40, s: 0.62 }, { x: 38, y: 70, a: 25, s: 0.62 }, { x: 56, y: 60, a: -45, s: 0.7 }, { x: 74, y: 50, a: 20, s: 0.7 },
+  { x: 92, y: 40, a: -48, s: 0.66 }, { x: 108, y: 32, a: 15, s: 0.6 },
+];
+const SMALL_OLIVES = [{ x: 48, y: 78, r: 5 }, { x: 86, y: 58, r: 5.5 }];
+const AMLOU = '#8A5A35';
+export function ProductsStillLife({ width = 280 }: { width?: number }) {
+  const { colors } = useTheme();
+  const line = { stroke: colors.primary, strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <Svg width={width} height={(width * 160) / 260} viewBox="0 0 260 160" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {/* rameau */}
+      <Path d="M8 88 C40 74 80 52 126 24" {...line} fill="none" />
+      {SMALL_LEAVES.map((l, i) => (
+        <G key={i} transform={`translate(${l.x} ${l.y}) rotate(${l.a}) scale(${l.s})`}>
+          <Path d={LEAF} {...line} strokeWidth={1.4 / l.s} fill={colors.primary} fillOpacity={0.1} />
+        </G>
+      ))}
+      {SMALL_OLIVES.map((o, i) => (
+        <G key={i}>
+          <Path d={`M${o.x} ${o.y - 10} L${o.x} ${o.y - o.r}`} stroke={colors.primary} strokeWidth={1.1} />
+          <Ellipse cx={o.x} cy={o.y} rx={o.r * 0.8} ry={o.r} fill={colors.accent} />
+        </G>
+      ))}
+      {/* sol */}
+      <Path d="M14 148 L246 148" stroke={colors.primary} strokeOpacity={0.35} strokeWidth={1.2} strokeLinecap="round" />
+      {/* bol d'amlou + cuillère */}
+      <Path d="M58 116 L112 84" {...line} strokeWidth={2.4} />
+      <Path d="M44 114 C48 138 66 147 84 147 C102 147 120 138 124 114 Z" {...line} fill={colors.primary} fillOpacity={0.08} />
+      <Ellipse cx={84} cy={114} rx={40} ry={7} {...line} fill={AMLOU} fillOpacity={0.85} />
+      <Path d="M58 113 C68 109 78 117 88 112 C98 108 106 115 112 112" stroke="#fff" strokeOpacity={0.35} strokeWidth={1.2} fill="none" />
+      <Path d="M52 128 C70 134 98 134 116 128" stroke={colors.accent} strokeWidth={1.4} fill="none" />
+      {/* amandes */}
+      <Ellipse cx={30} cy={143} rx={3.2} ry={5.5} fill={AMLOU} fillOpacity={0.8} transform="rotate(-35 30 143)" />
+      <Ellipse cx={138} cy={144} rx={3} ry={5.2} fill={AMLOU} fillOpacity={0.8} transform="rotate(50 138 144)" />
+      {/* pot de miel + louche */}
+      <Path d="M156 70 L210 70 C214 70 216 72 216 76 L216 140 C216 144 213 147 209 147 L157 147 C153 147 150 144 150 140 L150 76 C150 72 152 70 156 70 Z" {...line} fill={colors.accent} fillOpacity={0.35} />
+      <Path d="M150 92 L216 92" stroke={colors.accent} strokeWidth={1.2} />
+      <Path d="M152 58 L214 58 C216 58 218 60 218 62 L218 68 C218 70 216 72 214 72 L152 72 C150 72 148 70 148 68 L148 62 C148 60 150 58 152 58 Z" {...line} fill={colors.primary} fillOpacity={0.12} />
+      <Path d="M160 106 L206 106 L206 128 L160 128 Z" {...line} strokeWidth={1.1} fill={colors.background} fillOpacity={0.85} />
+      <Path d="M168 117 L198 117" stroke={colors.primary} strokeOpacity={0.6} strokeWidth={1.2} strokeLinecap="round" />
+      <Path d="M236 54 L224 118" {...line} strokeWidth={2.2} />
+      <Ellipse cx={222} cy={126} rx={6} ry={9} {...line} fill={colors.accent} fillOpacity={0.6} transform="rotate(10 222 126)" />
+      <Path d="M216 122 L228 120 M216 127 L228 125 M217 132 L227 130" stroke={colors.primary} strokeWidth={1} />
+      <Circle cx={224} cy={143} r={2.4} fill={colors.accent} />
+    </Svg>
+  );
+}
+
 export function ChevronIcon({ size = 22, color, flip }: IconProps & { flip?: boolean }) {
   const { colors } = useTheme();
   return (

@@ -4,7 +4,7 @@ import { Button } from '../components/Button';
 import { InstallButton } from '../components/InstallButton';
 import { LangSwitch } from '../components/LangSwitch';
 import { Lang } from '../i18n/strings';
-import { Logo, OliveBranch, ReceiptIcon, SlidersIcon } from '../components/Icons';
+import { Logo, ProductsStillLife, ReceiptIcon, SlidersIcon } from '../components/Icons';
 import { Screen } from '../components/Screen';
 import { ZText } from '../components/ZText';
 import { isDemo } from '../config/shop';
@@ -42,11 +42,11 @@ export function HomeScreen({ cartLiters, cartItems, onOrder, onResume, onOrders,
     >
       <View style={{ flexDirection: rowDirection(lang), alignItems: 'center', gap: 10 }}>
         <Logo />
-        <ZText variant="heading" style={{ letterSpacing: lang === 'ar' ? 0 : 1.5 }}>{t('appName')}</ZText>
+        <ZText variant="title">{t('appName')}</ZText>
         {isDemo() ? <View testID="demo-badge" style={{ borderRadius: 999, backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 2 }}><ZText variant="label" color={colors.onAccent}>{t('demoBadge')}</ZText></View> : null}
       </View>
       <View style={{ flex: 1, justifyContent: 'center', gap: 28, paddingVertical: 24 }}>
-        <View style={{ alignItems: 'center', opacity: 0.95 }}><OliveBranch width={260} /></View>
+        <View style={{ alignItems: 'center', opacity: 0.95 }}><ProductsStillLife width={290} /></View>
         <View style={{ gap: 14 }}>
           <View style={{ width: 40, height: 3, borderRadius: 2, backgroundColor: colors.accent }} />
           <ZText variant="label">{t('tagline')}</ZText>

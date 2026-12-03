@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/aref-ruqaa": "0.4.1",
+    "@expo-google-fonts/dancing-script": "0.4.2",
     "@expo/metro-runtime": "~58.0.17",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.0.17",
+    "expo-asset": "~58.0.21",
+    "expo-font": "~58.0.12",
     "expo-linear-gradient": "~58.0.4",
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.5",

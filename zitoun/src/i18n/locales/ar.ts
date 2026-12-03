@@ -3,8 +3,8 @@ import { StringKey } from './fr';
 // Textes arabes. À faire relire par une personne dont l'arabe est la langue maternelle avant publication.
 export const ar: Record<StringKey, string> = {
   appName: 'زيتون',
-  tagline: 'زيت الزيتون المغربي',
-  homeSub: 'اختر القوة والكمية واليوم، ونحن نوصّل إليك.',
+  tagline: 'زيت الزيتون والأملو والعسل من المغرب',
+  homeSub: 'اختر منتجاتك واليوم، ونحن نوصّل إليك.',
   order: 'اطلب الآن',
   myOrders: 'طلباتي',
   settings: 'الإعدادات',

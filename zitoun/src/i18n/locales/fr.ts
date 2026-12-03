@@ -1,8 +1,8 @@
 // Source des textes (français). L'arabe doit avoir exactement les mêmes clés (strings.test.ts).
 export const fr = {
   appName: 'Zitoun',
-  tagline: 'Huile d\'olive du Maroc',
-  homeSub: 'Choisissez l\'intensité, les litres et le jour. On vous livre.',
+  tagline: 'Huile d\'olive, amlou et miel du Maroc',
+  homeSub: 'Choisissez vos produits et le jour. On vous livre.',
   order: 'Commander',
   myOrders: 'Mes commandes',
   settings: 'Réglages',

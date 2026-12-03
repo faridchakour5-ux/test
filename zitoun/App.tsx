@@ -21,7 +21,9 @@ import { OrdersScreen } from './src/screens/OrdersScreen';
 import { ReviewScreen } from './src/screens/ReviewScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { useAppData } from './src/state/useAppData';
+import { useFonts } from 'expo-font';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
+import { SCRIPT_FONT_FILES } from './src/theme/fonts';
 
 type Route =
   | { name: 'home' } | { name: 'oils' } | { name: 'oil'; oilId: string } | { name: 'treat'; treatId: string } | { name: 'category'; kind: ProductKind } | { name: 'cart' } | { name: 'delivery' } | { name: 'review' }
@@ -30,9 +32,11 @@ type Route =
 // `clock` est injectable: les tests fixent « aujourd'hui » (les dates de livraison en dépendent).
 export default function App({ clock = () => new Date() }: { clock?: () => Date }) {
   const app = useAppData();
+  // Les polices sont dans l'application (aucun téléchargement); en attendant leur chargement, les titres restent à empattement.
+  const [fontsLoaded, fontsError] = useFonts(SCRIPT_FONT_FILES);
   return (
     <SafeAreaProvider>
-      <ThemeProvider paletteId={app.data.palette} textSize={app.data.textSize} appearance={app.data.appearance}>
+      <ThemeProvider paletteId={app.data.palette} textSize={app.data.textSize} appearance={app.data.appearance} scriptFonts={fontsLoaded && !fontsError}>
         <LangProvider lang={app.data.lang}>
           <Root app={app} clock={clock} />
         </LangProvider>

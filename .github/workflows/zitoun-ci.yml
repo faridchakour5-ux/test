@@ -55,3 +55,4 @@ jobs:
           if (JSON.stringify(kept)!==JSON.stringify(['android.permission.INTERNET'])) { console.error('permissions inattendues', kept); process.exit(1); }
           if (!/allowBackup=\"false\"/.test(m)) { console.error('allowBackup doit être false'); process.exit(1); }
           console.log('ok', kept.join(' '))"
+          grep -q 'keep class expo.modules.gl' android/app/proguard-rules.pro

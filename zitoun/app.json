@@ -53,6 +53,7 @@
     },
     "scheme": "zitoun",
     "plugins": [
+      "./plugins/keepGl",
       [
         "expo-splash-screen",
         {

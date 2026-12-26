@@ -23,6 +23,14 @@ describe('configuration (app.json)', () => {
     expect(expo.android.permissions ?? []).toEqual([]);
     for (const p of ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.VIBRATE']) expect(expo.android.blockedPermissions).toContain(p);
   });
+  it('le module graphique est gardé entier dans la version publiée (sinon l\'application se ferme à l\'ouverture)', () => {
+    expect(expo.plugins).toContain('./plugins/keepGl');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { addRule, RULE } = require('../plugins/keepGl') as { addRule: (t: string) => string; RULE: string };
+    const once = addRule('# règles\n');
+    expect(once).toContain(RULE);
+    expect(addRule(once)).toBe(once); // jamais en double
+  });
   it('aucun plugin de micro, caméra, localisation ou notifications', () => {
     expect(JSON.stringify(expo.plugins)).not.toMatch(/speech|notifications|camera|location|contacts/i);
   });

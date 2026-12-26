@@ -71,7 +71,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install pillow
           "$RUNNER_TEMP/v/bin/python" zitoun/scripts/printShots.py captures
-          grep -iE "FATAL|AndroidRuntime|ReactNativeJS|EXGL|libc *: *Fatal" captures/journal.txt | tail -40 || true
+          grep -iE "ANR in|FATAL|AndroidRuntime|ReactNativeJS|EXGL|libc *: *Fatal" captures/journal.txt | tail -40 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

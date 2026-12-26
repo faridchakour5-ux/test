@@ -15,10 +15,18 @@ echo no | "$BIN/avdmanager" create avd -n essai -k "$IMAGE" -d pixel_5 --force
 "$SDK/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$OUT/emulateur.txt" 2>&1 &
 timeout 300 "$ADB" wait-for-device
 timeout 300 bash -c "until [ \"\$($ADB shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
+# Le téléphone virtuel, très lent, peut se bloquer lui-même et cacher l'application derrière un message: on le laisse finir
+# son démarrage et on masque ces messages. Un blocage de l'application est cherché dans le journal (fonction alive).
+"$ADB" shell settings put global hide_error_dialogs 1
+sleep 45
 "$ADB" install "$APK"
 "$ADB" logcat -c
 shot() { "$ADB" exec-out screencap -p > "$OUT/$1.png"; }
-alive() { "$ADB" shell pidof "$PKG" > /dev/null || { echo "::error::L'application s'est fermée ($1)"; exit 1; }; }
+alive() {
+  "$ADB" shell pidof "$PKG" > /dev/null || { echo "::error::L'application s'est fermée ($1)"; exit 1; }
+  if "$ADB" logcat -d | grep -F "ANR in $PKG"; then echo "::error::L'application ne répond plus ($1)"; exit 1; fi
+  if "$ADB" shell dumpsys window | grep -qi "Not Responding"; then echo "::error::Le téléphone virtuel est bloqué, essai non valable ($1)"; exit 1; fi
+}
 # Appuie à un endroit de l'écran (téléphone virtuel de 1080 × 2340 en anglais). La lecture des boutons par Android échoue
 # quand une animation tourne sans arrêt: on utilise donc leur position. Les captures montrent si l'appui a bien réussi.
 press() { "$ADB" shell input tap "$1" "$2"; }

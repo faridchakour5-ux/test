@@ -5,12 +5,18 @@ name: Zitoun APK (essai sur téléphone)
 # Facultatif: secret ZITOUN_SELLER_WHATSAPP = numéro WhatsApp du vendeur, indicatif compris, chiffres seulement (ex. 212612345678).
 on:
   workflow_dispatch:
+    inputs:
+      apk_run:
+        description: "Facultatif: numéro d'une construction déjà faite, pour refaire seulement l'essai"
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   apk:
+    if: ${{ inputs.apk_run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -46,6 +52,7 @@ jobs:
   # Ouvre l'APK dans un Android virtuel et prend des captures: jour, nuit, autre produit. Échoue si l'application se ferme.
   essai:
     needs: apk
+    if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk_run != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -54,6 +61,8 @@ jobs:
         with:
           name: zitoun-apk
           path: apk
+          run-id: ${{ inputs.apk_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Android virtuel
         run: bash zitoun/scripts/tryApk.sh apk/app-release.apk captures
       # Petites copies dans le journal: visibles même sans télécharger le fichier des captures.

@@ -5,16 +5,18 @@ set -euo pipefail
 APK="$1"; OUT="$2"; PKG=com.faridchakour.zitoun
 IMAGE="system-images;android-34;default;x86_64"
 mkdir -p "$OUT"
+# Même dossier pour l'outil qui crée le téléphone virtuel et pour celui qui le lance.
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 SDK="${ANDROID_HOME:?}"; BIN="$SDK/cmdline-tools/latest/bin"; ADB="$SDK/platform-tools/adb"
 sudo chmod 666 /dev/kvm
-(yes || true) | "$BIN/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+trap 'tail -30 "$OUT/emulateur.txt" || true; timeout 20 "$ADB" logcat -d > "$OUT/journal.txt" || true' EXIT
+(yes 2>/dev/null || true) | "$BIN/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
 echo no | "$BIN/avdmanager" create avd -n essai -k "$IMAGE" -d pixel_5 --force
 "$SDK/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$OUT/emulateur.txt" 2>&1 &
 timeout 300 "$ADB" wait-for-device
 timeout 300 bash -c "until [ \"\$($ADB shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
 "$ADB" install "$APK"
 "$ADB" logcat -c
-trap '"$ADB" logcat -d > "$OUT/journal.txt" || true' EXIT
 shot() { "$ADB" exec-out screencap -p > "$OUT/$1.png"; }
 alive() { "$ADB" shell pidof "$PKG" > /dev/null || { echo "::error::L'application s'est fermée ($1)"; exit 1; }; }
 # Appuie au centre du bouton qui porte cet identifiant de test.

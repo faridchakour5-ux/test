@@ -8,12 +8,24 @@ void main(){ ndc=corner; gl_Position=vec4(corner,0.,1.); }`;
 export const SKY_FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 ndc; out vec4 color;
-uniform float time, aspect, focal; uniform vec2 shift; uniform vec3 eye; uniform mat3 view; uniform vec3 moon; uniform vec3 glow;
+uniform float time, aspect, focal, day; uniform vec2 shift; uniform vec3 eye; uniform mat3 view; uniform vec3 moon; uniform vec3 glow;
 uniform vec3 ripples[${MAX_RIPPLES}];
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*noise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
-vec3 sky(vec3 d, float detail){
+// Le jour: ciel du matin, soleil, nuages légers.
+vec3 daySky(vec3 d, float detail){
+  float h=max(d.y,0.);
+  vec3 c=mix(vec3(.985,.925,.800),vec3(.50,.745,.865),smoothstep(-.02,.46,h));
+  float m=acos(clamp(dot(d,moon),-1.,1.));
+  if(detail>.5){
+    vec2 q=d.xz/(h+.16)*vec2(.55,.9)+vec2(time*.010,0.); float f=fbm(q*1.15+3.);
+    float cloud=smoothstep(.46,.80,f)*smoothstep(.03,.20,h); c=mix(c,vec3(1.,.985,.95),cloud*.80);
+  }
+  c+=vec3(1.,.80,.42)*(.13*exp(-max(m-.06,0.)*7.)+.05*exp(-m*2.4));
+  return mix(c,vec3(1.,.86,.52),smoothstep(.074,.068,m));
+}
+vec3 nightSky(vec3 d, float detail){
   float h=max(d.y,0.);
   vec3 c=mix(vec3(.030,.085,.115),vec3(.006,.014,.038),smoothstep(0.,.5,h));
   c+=vec3(.20,.115,.035)*exp(-h*13.);                         // lueur dorée à l'horizon
@@ -35,6 +47,11 @@ vec3 sky(vec3 d, float detail){
   c=mix(c,vec3(1.,.945,.82)*(.80+.20*limb)*(.80+.34*maria),disc);
   return c;
 }
+vec3 sky(vec3 d, float detail){
+  if(day<=0.) return nightSky(d,detail);
+  if(day>=1.) return daySky(d,detail);
+  return mix(nightSky(d,detail),daySky(d,detail),day);
+}
 void main(){
   vec2 p=ndc-shift; vec3 d=normalize(view*vec3(p.x*aspect,p.y,-focal));
   vec3 c;
@@ -49,23 +66,27 @@ void main(){
     for(int i=0;i<${MAX_RIPPLES};i++){ float age=time-ripples[i].z; if(ripples[i].z<0.||age>5.) continue; vec2 k=w.xz-ripples[i].xy; float l=length(k)+.001; float wv=exp(-pow((l-age*.95)*3.2,2.))*exp(-age*.75); s+=k/l*cos((l-age*.95)*17.)*wv*.42; ring+=wv*(.5+.5*cos((l-age*.95)*17.)); }
     s*=far; vec3 nrm=normalize(vec3(-s.x,1.,-s.y)); vec3 r=reflect(d,nrm); r.y=abs(r.y);
     float fres=.05+.95*pow(1.-max(dot(-d,nrm),0.),4.);
-    c=vec3(.006,.022,.028)+sky(normalize(r),0.)*fres*.85;
-    c+=glow*.055*exp(-dot(w.xz,w.xz)*.42)*(.6+.8*n0);        // reflet diffus du produit sur l'eau
-    c+=mix(glow,vec3(1.,.9,.7),.5)*ring*.16;
-    c=mix(c,vec3(.16,.135,.095),smoothstep(12.,170.,t)*.85);  // brume: l'horizon se fond dans le ciel
+    vec3 above=sky(normalize(r),0.);
+    vec3 lagoon=mix(vec3(.36,.70,.70),vec3(.56,.82,.79),clamp(n0*1.3,0.,1.));   // le jour: une eau claire, turquoise
+    c=mix(vec3(.006,.022,.028)+above*fres*.85,mix(lagoon,above,.18+.62*fres),day);
+    c+=glow*mix(.055,.05,day)*exp(-dot(w.xz,w.xz)*.42)*(.6+.8*n0);        // reflet diffus du produit sur l'eau
+    c+=mix(glow,vec3(1.,.9,.7),.5)*ring*mix(.16,.30,day);
+    c=mix(c,mix(vec3(.16,.135,.095),vec3(.94,.92,.82),day),smoothstep(12.,170.,t)*.85);  // brume: l'horizon se fond dans le ciel
   }
-  // haut et bas assombris: le texte posé dessus reste lisible
-  c*=1.-.50*smoothstep(.45,1.,ndc.y); c*=1.-.62*smoothstep(-.15,-.8,ndc.y);
+  // haut et bas assombris (la nuit) ou fondus dans le crème (le jour): le texte posé dessus reste lisible
+  float top=smoothstep(.45,1.,ndc.y), low=smoothstep(-.12,-.8,ndc.y);
+  vec3 dark=c*(1.-.50*top)*(1.-.62*low), light=mix(c,vec3(.980,.965,.914),max(.45*top,.90*low));
+  c=mix(pow(dark,vec3(.86)),min(light,1.),day);
   c+=(hash(gl_FragCoord.xy)-.5)/255.;
-  color=vec4(pow(c,vec3(.86)),1.);
+  color=vec4(c,1.);
 }`;
 
 const POINT_INPUTS = `in vec3 posA,nrmA,colA,posB,nrmB,colB; in vec2 looksA,looksB; in vec4 seed;`;
 export const DUST_VERTEX = `#version 300 es
 precision highp float;
 ${POINT_INPUTS}
-uniform float time, aspect, focal, morph, turn, pixels, mirror, still; uniform vec2 shift; uniform vec3 eye; uniform mat3 view;
-out vec3 tint;
+uniform float time, aspect, focal, morph, turn, pixels, mirror, still, day; uniform vec2 shift; uniform vec3 eye; uniform mat3 view;
+out vec3 tint, ink; out float cover;
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
 void main(){
   float k=smoothstep(0.,1.,clamp(morph*1.55-seed.x*.55,0.,1.)); float fly=sin(k*3.14159);
@@ -86,9 +107,19 @@ void main(){
   float px=looks.x*pixels*focal/z*.0125*(1.+fly*.5);
   gl_PointSize=max(1.4,px*mix(spark,11.,halo));
   float grain=min(1.,px/1.4)*mix(1.,.045,halo);
-  tint=c*rim*looks.y*spark*grain*(1.-.35*fly)*(mirror>.5?.34*exp(q.y*.55)*smoothstep(-.72,-.12,gl_Position.y):.80);
+  float fade=mirror>.5?exp(q.y*.55)*smoothstep(-.72,-.12,gl_Position.y):1.;
+  // le jour, la lumière ne se voit pas sur un ciel clair: les grains deviennent de l'encre, plus foncée et plus saturée
+  ink=pow(c,vec3(1.9))*mix(.40,.80,smoothstep(.2,.8,c.r-c.b));
+  cover=min(1.,rim*looks.y*1.15)*min(1.,px/1.4)*mix(1.,.05,halo)*(1.-.3*fly)*fade*(mirror>.5?.38:1.);
+  tint=c*rim*looks.y*spark*grain*(1.-.35*fly)*fade*(mirror>.5?.34:.80);
 }`;
 export const DUST_FRAGMENT = `#version 300 es
 precision highp float;
-in vec3 tint; out vec4 color;
-void main(){ vec2 d=gl_PointCoord*2.-1.; float r=dot(d,d); if(r>1.) discard; float a=exp(-r*3.2)*(1.-r); color=vec4(tint*a+tint.ggg*a*a*.16,1.); }`;
+in vec3 tint, ink; in float cover; uniform float day; out vec4 color;
+void main(){ vec2 d=gl_PointCoord*2.-1.; float r=dot(d,d); if(r>1.) discard; float a=exp(-r*3.2)*(1.-r); float k=cover*min(1.,a*1.5); color=vec4(mix(tint*a+tint.ggg*a*a*.16,ink*k,day),k*day); }`;
+
+// Le ciel et la mer sont calculés sur une image plus petite, puis agrandis: plusieurs fois moins de travail pour le téléphone.
+export const COPY_FRAGMENT = `#version 300 es
+precision mediump float;
+in vec2 ndc; out vec4 color; uniform sampler2D picture;
+void main(){ color=vec4(texture(picture,ndc*.5+.5).rgb,1.); }`;

@@ -4,7 +4,7 @@ import { Button } from '../components/Button';
 import { InstallButton } from '../components/InstallButton';
 import { LangSwitch } from '../components/LangSwitch';
 import { Lang } from '../i18n/strings';
-import { Logo, ProductsStillLife, ReceiptIcon, SlidersIcon } from '../components/Icons';
+import { Logo, MoonIcon, ProductsStillLife, ReceiptIcon, SlidersIcon, SunIcon } from '../components/Icons';
 import { Screen } from '../components/Screen';
 import { starSceneSupported } from '../components/StarScene';
 import { ZText } from '../components/ZText';
@@ -14,18 +14,18 @@ import { formatMoney } from '../domain/money';
 import { useLang } from '../i18n/LangContext';
 import { rowDirection } from '../i18n/layout';
 import { useTheme } from '../theme/ThemeProvider';
-import { NightHome } from './NightHome';
+import { SceneHome } from './SceneHome';
 
-interface Props { cartLiters: number; cartItems: number; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void; onLang: (l: Lang) => void }
+interface Props { cartLiters: number; cartItems: number; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void; onLang: (l: Lang) => void; onNight: (night: boolean) => void }
 
 // Accueil volontairement vide: une marque, une phrase, une seule action.
-export function HomeScreen({ cartLiters, cartItems, onOrder, onResume, onOrders, onSettings, onLang }: Props) {
+export function HomeScreen({ cartLiters, cartItems, onOrder, onResume, onOrders, onSettings, onLang, onNight }: Props) {
   const { colors } = useTheme();
   const { lang, t, tf } = useLang();
-  const [night, setNight] = useState(starSceneSupported); // site web avec carte graphique: scène animée; sinon l'accueil classique
-  const actions = <Actions onOrders={onOrders} onSettings={onSettings} onLang={onLang} />;
+  const [scene, setScene] = useState(starSceneSupported); // scène animée si l'appareil le permet; sinon l'accueil classique
+  const actions = <Actions onOrders={onOrders} onSettings={onSettings} onLang={onLang} onNight={onNight} />;
   const resume = cartItems > 0 ? <Button testID="resume-order" variant="text" label={cartLiters > 0 ? `${t('yourOrder')} · ${tf('litersShort', { liters: cartLiters })}` : t('yourOrder')} onPress={onResume} /> : null;
-  if (night) return <NightHome actions={actions} resume={resume} onOrder={onOrder} onLost={() => setNight(false)} />;
+  if (scene) return <SceneHome actions={actions} resume={resume} onOrder={onOrder} onLost={() => setScene(false)} />;
   return (
     <Screen
       testID="home"
@@ -59,8 +59,9 @@ export function HomeScreen({ cartLiters, cartItems, onOrder, onResume, onOrders,
   );
 }
 
-// Langues, commandes, réglages. Composant à part: ses couleurs suivent le thème de l'endroit où il est posé (nuit ou crème).
-function Actions({ onOrders, onSettings, onLang }: Pick<Props, 'onOrders' | 'onSettings' | 'onLang'>) {
+// Langues, jour/nuit, commandes, réglages.
+function Actions({ onOrders, onSettings, onLang, onNight }: Pick<Props, 'onOrders' | 'onSettings' | 'onLang' | 'onNight'>) {
+  const { isDark } = useTheme();
   const { lang, t } = useLang();
   const iconButton = (label: string, onPress: () => void, icon: React.ReactNode, testID: string) => (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }}>{icon}</Pressable>
@@ -68,6 +69,7 @@ function Actions({ onOrders, onSettings, onLang }: Pick<Props, 'onOrders' | 'onS
   return (
     <View style={{ flexDirection: rowDirection(lang), alignItems: 'center', gap: 2 }}>
       <LangSwitch onChange={onLang} />
+      {iconButton(t(isDark ? 'toDay' : 'toNight'), () => onNight(!isDark), isDark ? <SunIcon /> : <MoonIcon />, 'toggle-night')}
       {iconButton(t('myOrders'), onOrders, <ReceiptIcon />, 'open-orders')}
       {iconButton(t('settings'), onSettings, <SlidersIcon />, 'open-settings')}
     </View>

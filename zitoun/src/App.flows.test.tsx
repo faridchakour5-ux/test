@@ -44,7 +44,7 @@ async function fillDelivery(over: Partial<Record<'name' | 'phone' | 'address', s
 describe('parcours de commande', () => {
   it('accueil: une marque, une phrase, une seule action principale', async () => {
     await boot();
-    expect(await screen.findByText(t('fr', 'homeSub'))).toBeTruthy();
+    expect(await screen.findByText(t('fr', 'chooseOilSub'))).toBeTruthy();
     expect(screen.getByTestId('start-order')).toBeTruthy();
     expect(screen.queryByTestId('resume-order')).toBeNull(); // pas de commande en cours
   });
@@ -76,7 +76,7 @@ describe('parcours de commande', () => {
   it('le message n\'est pas lié à la langue de l\'écran: le vendeur le reçoit en français', async () => {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: 'ar' }));
     await boot();
-    expect(await screen.findByText(t('ar', 'homeSub'))).toBeTruthy();
+    expect(await screen.findByText(t('ar', 'chooseOilSub'))).toBeTruthy();
     await orderOneOil();
     await fillDelivery();
     await press('delivery-next');
@@ -307,10 +307,10 @@ describe('panier et navigation', () => {
   it('langue choisie dès l\'accueil (arabe, anglais), sauvegardée', async () => {
     await boot();
     await press('home-lang-en');
-    expect(await screen.findByText(t('en', 'homeSub'))).toBeTruthy();
+    expect(await screen.findByText(t('en', 'chooseOilSub'))).toBeTruthy();
     expect(screen.getByLabelText('English').props.accessibilityState).toMatchObject({ selected: true });
     await press('home-lang-ar');
-    expect(await screen.findByText(t('ar', 'homeSub'))).toBeTruthy();
+    expect(await screen.findByText(t('ar', 'chooseOilSub'))).toBeTruthy();
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
     expect(JSON.parse((await AsyncStorage.getItem(STORAGE_KEY)) as string).lang).toBe('ar');
   });
@@ -332,5 +332,15 @@ describe('panier et navigation', () => {
     await AsyncStorage.setItem(STORAGE_KEY, '{pas du json');
     await boot();
     expect(await screen.findByTestId('start-order')).toBeTruthy();
+  });
+});
+
+describe('jour et nuit', () => {
+  it('le bouton de l\'accueil change le thème de toute l\'application et le choix est gardé', async () => {
+    await boot();
+    await press('toggle-night');
+    await waitFor(async () => expect(JSON.parse((await AsyncStorage.getItem(STORAGE_KEY))!)).toMatchObject({ appearance: 'dark' }));
+    await press('toggle-night');
+    await waitFor(async () => expect(JSON.parse((await AsyncStorage.getItem(STORAGE_KEY))!)).toMatchObject({ appearance: 'light' }));
   });
 });

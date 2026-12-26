@@ -1,4 +1,4 @@
-import { ProductKind } from '../../domain/catalog';
+import { ProductKind } from '../domain/catalog';
 
 // Les trois formes de la scène d'accueil, dessinées en « poussière d'étoiles »: chaque forme est une liste de points.
 // Tout est calculé ici (aucune image, aucun modèle 3D à télécharger) et toujours de la même façon (hasard à graine fixe).

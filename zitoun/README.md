@@ -2,10 +2,16 @@
 
 Application Android simple et élégante: le client choisit son **huile (de la plus douce à la plus intense)**, ses **litres**, le **jour et le créneau** de livraison, puis envoie la commande **par WhatsApp** au vendeur. Paiement à la livraison. Aucun serveur, aucun compte, aucun suivi: les informations du client restent sur son téléphone et ne partent que dans le message WhatsApp qu'il choisit d'envoyer.
 
-Français, arabe (droite à gauche) et anglais, au choix dès l'accueil, fond crème par défaut (sombre au choix dans les Réglages), 6 combinaisons de couleurs (« dictionnaire de couleurs »), 3 tailles de texte.
+Français, arabe (droite à gauche) et anglais, au choix dès l'accueil, thème de jour par défaut (nuit au choix: bouton lune de l'accueil ou Réglages), 6 combinaisons de couleurs (« dictionnaire de couleurs »), 3 tailles de texte.
 
-## L'accueil du site web: une scène de nuit animée
-Sur le site, l'accueil est une mer sous la lune où une poussière d'or dessine la bouteille d'huile et son rameau, le bol d'amlou ou le pot de miel. Le bouton rond passe au produit suivant, glisser le doigt fait tourner la scène, toucher l'eau fait des ronds. Tout est calculé par la carte graphique (WebGL2), sans image, sans bibliothèque et sans réseau: `src/web/stars/` (`shapes.ts`: les formes, `shaders.ts`: ciel, mer et grains, `scene.ts`: le moteur) et `src/screens/NightHome.tsx`. Si l'appareil n'a pas WebGL2 (ou si la carte graphique lâche), l'accueil classique s'affiche. Image fixe si la personne a demandé « moins d'animations ». L'application Android garde l'accueil classique; les écrans de commande restent sur fond crème.
+## L'accueil: une scène animée, de jour ou de nuit (site et Android)
+L'accueil est une mer, sous le soleil ou sous la lune, où une poussière de grains dessine la bouteille d'huile et son rameau, le bol d'amlou ou le pot de miel. Le bouton rond passe au produit suivant, glisser le doigt fait tourner la scène, toucher l'eau fait des ronds. Tout est calculé par la carte graphique, sans image et sans réseau.
+
+- `src/scene/`: `shapes.ts` (les formes), `shaders.ts` (ciel, mer, grains), `engine.ts` (le moteur, commun aux deux versions).
+- `src/components/StarScene.web.tsx` (site, WebGL2) et `StarScene.tsx` (Android, module `expo-gl`); `src/screens/SceneHome.tsx` (textes et boutons).
+- L'appareil peine: le fond puis le nombre de grains sont réduits. Appareil sans la bonne version graphique, ou erreur: l'accueil classique s'affiche. Sur Android, si l'application s'est fermée brutalement deux fois de suite au démarrage de la scène, elle n'est plus lancée.
+- Image fixe si la personne a demandé « moins d'animations ».
+- Essai sur un Android virtuel: Actions > Zitoun APK (captures `zitoun-captures`).
 
 ## Ce que le client fait
 1. **Commander** → il choisit une huile (intensité 1 à 5, région, prix au litre).

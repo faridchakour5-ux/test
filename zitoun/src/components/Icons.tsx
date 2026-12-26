@@ -115,6 +115,25 @@ export function ReceiptIcon({ size = 24, color }: IconProps) {
   );
 }
 
+export function SunIcon({ size = 24, color }: IconProps) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? colors.text} strokeWidth={1.6} strokeLinecap="round">
+      <Circle cx="12" cy="12" r="4" />
+      <Path d="M12 3 V5 M12 19 V21 M3 12 H5 M19 12 H21 M5.6 5.6 L7 7 M17 17 L18.4 18.4 M5.6 18.4 L7 17 M17 7 L18.4 5.6" />
+    </Svg>
+  );
+}
+
+export function MoonIcon({ size = 24, color }: IconProps) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? colors.text} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M20 14.2 A8.2 8.2 0 1 1 9.8 4 A6.6 6.6 0 0 0 20 14.2 Z" />
+    </Svg>
+  );
+}
+
 // Deux flèches en cercle: « transformer » (la scène passe au produit suivant).
 export function MorphIcon({ size = 28, color }: IconProps) {
   const { colors } = useTheme();

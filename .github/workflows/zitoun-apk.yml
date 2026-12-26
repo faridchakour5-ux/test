@@ -42,3 +42,30 @@ jobs:
           name: zitoun-apk
           path: zitoun/android/app/build/outputs/apk/release/app-release.apk
           retention-days: 3
+
+  # Ouvre l'APK dans un Android virtuel et prend des captures: jour, nuit, autre produit. Échoue si l'application se ferme.
+  essai:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: zitoun-apk
+          path: apk
+      - name: Android virtuel
+        run: bash zitoun/scripts/tryApk.sh apk/app-release.apk captures
+      # Petites copies dans le journal: visibles même sans télécharger le fichier des captures.
+      - name: Captures réduites
+        if: always()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install pillow
+          "$RUNNER_TEMP/v/bin/python" zitoun/scripts/printShots.py captures
+          grep -iE "FATAL|AndroidRuntime|ReactNativeJS|EXGL|libc *: *Fatal" captures/journal.txt | tail -40 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zitoun-captures
+          path: captures
+          retention-days: 3

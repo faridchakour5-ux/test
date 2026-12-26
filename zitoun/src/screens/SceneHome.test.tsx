@@ -3,20 +3,22 @@ import React from 'react';
 import { StarSceneProps } from '../components/StarScene';
 import { LangProvider } from '../i18n/LangContext';
 import { LANGS, t } from '../i18n/strings';
+import { ThemeProvider } from '../theme/ThemeProvider';
 import { HomeScreen } from './HomeScreen';
 
-const mockScene = jest.fn((_p: StarSceneProps) => null);
+const mockScene = jest.fn((p: StarSceneProps) => p.children as React.ReactElement);
 jest.mock('../components/StarScene', () => ({ starSceneSupported: () => true, StarScene: (p: StarSceneProps) => mockScene(p) }));
 
 const onOrder = jest.fn();
+const onNight = jest.fn();
 const show = (lang: 'fr' | 'ar' | 'en' = 'fr', cartItems = 0) => render(
-  <LangProvider lang={lang}><HomeScreen cartLiters={0} cartItems={cartItems} onOrder={onOrder} onResume={() => {}} onOrders={() => {}} onSettings={() => {}} onLang={() => {}} /></LangProvider>,
+  <LangProvider lang={lang}><HomeScreen cartLiters={0} cartItems={cartItems} onOrder={onOrder} onResume={() => {}} onOrders={() => {}} onSettings={() => {}} onLang={() => {}} onNight={onNight} /></LangProvider>,
 );
 const lastScene = () => mockScene.mock.calls[mockScene.mock.calls.length - 1][0];
 beforeEach(() => { mockScene.mockClear(); onOrder.mockClear(); });
 afterEach(async () => { await cleanup(); });
 
-describe('accueil de nuit (site web)', () => {
+describe('accueil animé (jour et nuit)', () => {
   it('le bouton rond fait défiler les trois produits puis revient au premier', async () => {
     await show();
     for (const [kind, title] of [['oil', 'oilsSection'], ['amlou', 'amlouSection'], ['honey', 'honeySection'], ['oil', 'oilsSection']] as const) {
@@ -41,10 +43,21 @@ describe('accueil de nuit (site web)', () => {
       await cleanup();
     }
   });
+  it('jour par défaut; le bouton lune demande la nuit; en thème de nuit, la scène est de nuit et le bouton soleil demande le jour', async () => {
+    await show();
+    expect(lastScene().day).toBe(true);
+    await fireEvent.press(screen.getByLabelText(t('fr', 'toNight')));
+    expect(onNight).toHaveBeenLastCalledWith(true);
+    await cleanup();
+    await render(<ThemeProvider appearance="dark"><HomeScreen cartLiters={0} cartItems={0} onOrder={onOrder} onResume={() => {}} onOrders={() => {}} onSettings={() => {}} onLang={() => {}} onNight={onNight} /></ThemeProvider>);
+    expect(lastScene().day).toBe(false);
+    await fireEvent.press(screen.getByTestId('toggle-night'));
+    expect(onNight).toHaveBeenLastCalledWith(false);
+  });
   it('texte qui défile devant la scène: la scène s\'assombrit', async () => {
     await show();
     expect(screen.queryByTestId('scene-dim')).toBeNull();
-    await fireEvent.scroll(screen.getByTestId('scene-title'), { nativeEvent: { contentOffset: { x: 0, y: 200 } } });
+    await fireEvent.scroll(screen.getByTestId('scene-scroll'), { nativeEvent: { contentOffset: { x: 0, y: 200 } } });
     expect(screen.getByTestId('scene-dim')).toBeTruthy();
   });
   it('carte graphique perdue: l\'accueil classique prend le relais', async () => {

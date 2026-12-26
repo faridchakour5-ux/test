@@ -128,7 +128,7 @@ function Root({ app, clock }: { app: ReturnType<typeof useAppData>; clock: () =>
       screen = <SettingsScreen palette={data.palette} textSize={data.textSize} appearance={data.appearance} onBack={pop} onLang={app.setLang} onPalette={app.setPalette} onTextSize={app.setTextSize} onAppearance={app.setAppearance} />;
       break;
     default:
-      screen = <HomeScreen cartLiters={cartLiters(data.cart)} cartItems={cartCount(data.cart)} onOrder={() => push({ name: 'oils' })} onResume={() => push({ name: 'cart' })} onOrders={() => push({ name: 'orders' })} onSettings={() => push({ name: 'settings' })} onLang={app.setLang} />;
+      screen = <HomeScreen cartLiters={cartLiters(data.cart)} cartItems={cartCount(data.cart)} onOrder={() => push({ name: 'oils' })} onResume={() => push({ name: 'cart' })} onOrders={() => push({ name: 'orders' })} onSettings={() => push({ name: 'settings' })} onLang={app.setLang} onNight={(night) => app.setAppearance(night ? 'dark' : 'light')} />;
   }
 
   return (

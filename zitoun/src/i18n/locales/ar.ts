@@ -5,6 +5,7 @@ export const ar: Record<StringKey, string> = {
   appName: 'زيتون',
   tagline: 'زيت الزيتون والأملو والعسل من المغرب',
   homeSub: 'اختر منتجاتك واليوم، ونحن نوصّل إليك.',
+  sceneNext: 'عرض المنتج التالي',
   order: 'اطلب الآن',
   myOrders: 'طلباتي',
   settings: 'الإعدادات',

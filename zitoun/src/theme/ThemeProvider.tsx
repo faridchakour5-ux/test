@@ -26,13 +26,15 @@ export interface Theme {
   minTouch: number;
   radius: number;
   font: (size: number) => number;
+  paletteId: PaletteId;
+  textSize: TextSize;
   scriptFonts: boolean; // les polices manuscrites sont chargées (sinon: police à empattement en attendant)
 }
 
 export function buildTheme(isDark: boolean, paletteId: PaletteId = DEFAULT_PALETTE, textSize: TextSize = 'normal', scriptFonts = false): Theme {
   const entry = PALETTE_DICTIONARY[paletteId] ?? PALETTE_DICTIONARY[DEFAULT_PALETTE];
   const s = SCALE[textSize] ?? SCALE.normal;
-  return { colors: isDark ? entry.dark : entry.light, isDark, fontScale: s.fontScale, minTouch: s.minTouch, radius: 20, font: (size) => Math.round(size * s.fontScale), scriptFonts };
+  return { colors: isDark ? entry.dark : entry.light, isDark, fontScale: s.fontScale, minTouch: s.minTouch, radius: 20, font: (size) => Math.round(size * s.fontScale), paletteId, textSize, scriptFonts };
 }
 
 const ThemeContext = createContext<Theme>(buildTheme(false));
@@ -40,6 +42,13 @@ const ThemeContext = createContext<Theme>(buildTheme(false));
 export function ThemeProvider({ paletteId = DEFAULT_PALETTE, textSize = 'normal', appearance = DEFAULT_APPEARANCE, scriptFonts = false, children }: { paletteId?: PaletteId; textSize?: TextSize; appearance?: Appearance; scriptFonts?: boolean; children: React.ReactNode }) {
   const isDark = resolveDark(appearance, useColorScheme());
   const theme = useMemo(() => buildTheme(isDark, paletteId, textSize, scriptFonts), [isDark, paletteId, textSize, scriptFonts]);
+  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+}
+
+// Même palette et même taille de texte, mais toujours sur fond sombre (scène de nuit de l'accueil web).
+export function DarkTheme({ children }: { children: React.ReactNode }) {
+  const { paletteId, textSize, scriptFonts } = useTheme();
+  const theme = useMemo(() => buildTheme(true, paletteId, textSize, scriptFonts), [paletteId, textSize, scriptFonts]);
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
 

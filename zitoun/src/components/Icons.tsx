@@ -115,6 +115,17 @@ export function ReceiptIcon({ size = 24, color }: IconProps) {
   );
 }
 
+// Deux flèches en cercle: « transformer » (la scène passe au produit suivant).
+export function MorphIcon({ size = 28, color }: IconProps) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? colors.text} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M4.5 11 A7.6 7.6 0 0 1 18 7.4 M18.4 3.6 V7.8 H14.2" />
+      <Path d="M19.5 13 A7.6 7.6 0 0 1 6 16.6 M5.6 20.4 V16.2 H9.8" />
+    </Svg>
+  );
+}
+
 export function SlidersIcon({ size = 24, color }: IconProps) {
   const { colors } = useTheme();
   const c = color ?? colors.text;

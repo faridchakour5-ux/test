@@ -4,6 +4,9 @@ Application Android simple et élégante: le client choisit son **huile (de la p
 
 Français, arabe (droite à gauche) et anglais, au choix dès l'accueil, fond crème par défaut (sombre au choix dans les Réglages), 6 combinaisons de couleurs (« dictionnaire de couleurs »), 3 tailles de texte.
 
+## L'accueil du site web: une scène de nuit animée
+Sur le site, l'accueil est une mer sous la lune où une poussière d'or dessine la bouteille d'huile et son rameau, le bol d'amlou ou le pot de miel. Le bouton rond passe au produit suivant, glisser le doigt fait tourner la scène, toucher l'eau fait des ronds. Tout est calculé par la carte graphique (WebGL2), sans image, sans bibliothèque et sans réseau: `src/web/stars/` (`shapes.ts`: les formes, `shaders.ts`: ciel, mer et grains, `scene.ts`: le moteur) et `src/screens/NightHome.tsx`. Si l'appareil n'a pas WebGL2 (ou si la carte graphique lâche), l'accueil classique s'affiche. Image fixe si la personne a demandé « moins d'animations ». L'application Android garde l'accueil classique; les écrans de commande restent sur fond crème.
+
 ## Ce que le client fait
 1. **Commander** → il choisit une huile (intensité 1 à 5, région, prix au litre).
 2. Il choisit le **conditionnement** (bouteille 1 L, bidons 2/5/10 L, jerrican 20 L) et le **nombre**. Des remises de volume s'appliquent au total de litres (10 L: 5 %, 20 L: 8 %, 50 L: 12 %).

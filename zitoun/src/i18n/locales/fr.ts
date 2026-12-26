@@ -3,6 +3,7 @@ export const fr = {
   appName: 'Zitoun',
   tagline: 'Huile d\'olive, amlou et miel du Maroc',
   homeSub: 'Choisissez vos produits et le jour. On vous livre.',
+  sceneNext: 'Voir le produit suivant',
   order: 'Commander',
   myOrders: 'Mes commandes',
   settings: 'Réglages',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button } from '../components/Button';
 import { InstallButton } from '../components/InstallButton';
@@ -6,6 +6,7 @@ import { LangSwitch } from '../components/LangSwitch';
 import { Lang } from '../i18n/strings';
 import { Logo, ProductsStillLife, ReceiptIcon, SlidersIcon } from '../components/Icons';
 import { Screen } from '../components/Screen';
+import { starSceneSupported } from '../components/StarScene';
 import { ZText } from '../components/ZText';
 import { isDemo } from '../config/shop';
 import { FREE_DELIVERY_FROM } from '../domain/pricing';
@@ -13,6 +14,7 @@ import { formatMoney } from '../domain/money';
 import { useLang } from '../i18n/LangContext';
 import { rowDirection } from '../i18n/layout';
 import { useTheme } from '../theme/ThemeProvider';
+import { NightHome } from './NightHome';
 
 interface Props { cartLiters: number; cartItems: number; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void; onLang: (l: Lang) => void }
 
@@ -20,23 +22,18 @@ interface Props { cartLiters: number; cartItems: number; onOrder: () => void; on
 export function HomeScreen({ cartLiters, cartItems, onOrder, onResume, onOrders, onSettings, onLang }: Props) {
   const { colors } = useTheme();
   const { lang, t, tf } = useLang();
-  const iconButton = (label: string, onPress: () => void, icon: React.ReactNode, testID: string) => (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>{icon}</Pressable>
-  );
+  const [night, setNight] = useState(starSceneSupported); // site web avec carte graphique: scène animée; sinon l'accueil classique
+  const actions = <Actions onOrders={onOrders} onSettings={onSettings} onLang={onLang} />;
+  const resume = cartItems > 0 ? <Button testID="resume-order" variant="text" label={cartLiters > 0 ? `${t('yourOrder')} · ${tf('litersShort', { liters: cartLiters })}` : t('yourOrder')} onPress={onResume} /> : null;
+  if (night) return <NightHome actions={actions} resume={resume} onOrder={onOrder} onLost={() => setNight(false)} />;
   return (
     <Screen
       testID="home"
-      right={
-        <View style={{ flexDirection: rowDirection(lang), alignItems: 'center', gap: 4 }}>
-          <LangSwitch onChange={onLang} />
-          {iconButton(t('myOrders'), onOrders, <ReceiptIcon />, 'open-orders')}
-          {iconButton(t('settings'), onSettings, <SlidersIcon />, 'open-settings')}
-        </View>
-      }
+      right={actions}
       footer={
         <>
           <Button testID="start-order" label={t('order')} onPress={onOrder} />
-          {cartItems > 0 ? <Button testID="resume-order" variant="text" label={cartLiters > 0 ? `${t('yourOrder')} · ${tf('litersShort', { liters: cartLiters })}` : t('yourOrder')} onPress={onResume} /> : null}
+          {resume}
         </>
       }
     >
@@ -59,5 +56,20 @@ export function HomeScreen({ cartLiters, cartItems, onOrder, onResume, onOrders,
         <InstallButton />
       </View>
     </Screen>
+  );
+}
+
+// Langues, commandes, réglages. Composant à part: ses couleurs suivent le thème de l'endroit où il est posé (nuit ou crème).
+function Actions({ onOrders, onSettings, onLang }: Pick<Props, 'onOrders' | 'onSettings' | 'onLang'>) {
+  const { lang, t } = useLang();
+  const iconButton = (label: string, onPress: () => void, icon: React.ReactNode, testID: string) => (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }}>{icon}</Pressable>
+  );
+  return (
+    <View style={{ flexDirection: rowDirection(lang), alignItems: 'center', gap: 2 }}>
+      <LangSwitch onChange={onLang} />
+      {iconButton(t('myOrders'), onOrders, <ReceiptIcon />, 'open-orders')}
+      {iconButton(t('settings'), onSettings, <SlidersIcon />, 'open-settings')}
+    </View>
   );
 }

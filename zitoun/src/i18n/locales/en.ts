@@ -5,6 +5,7 @@ export const en: Record<StringKey, string> = {
   appName: 'Zitoun',
   tagline: 'Olive oil, amlou and honey from Morocco',
   homeSub: 'Choose your products and the day. We deliver.',
+  sceneNext: 'Show the next product',
   order: 'Order',
   myOrders: 'My orders',
   settings: 'Settings',

@@ -6,6 +6,7 @@ import { IntensityMeter } from '../components/IntensityMeter';
 import { PhotoCard } from '../components/PhotoCard';
 import { photoFor } from '../components/photos';
 import { Screen, Divider } from '../components/Screen';
+import { PhotoAndText } from '../components/layout';
 import { Stepper } from '../components/Stepper';
 import { ZText } from '../components/ZText';
 import { INTENSITY_DESC, PACKAGINGS, USE_LABEL, getOil, getPackaging } from '../domain/catalog';
@@ -43,10 +44,11 @@ export function OilScreen({ oilId, cartLiters, onBack, onAdd }: Props) {
   return (
     <Screen
       testID="oil"
+      wide
       onBack={onBack}
       footer={<Button testID="add-to-order" disabled={full} label={`${t('addToOrder')} · ${formatMoney(total, lang)}`} onPress={() => onAdd({ oilId: oil.id, packagingId: pack.id, count: safeCount })} />}
     >
-      <PhotoCard photo={photoFor(oil.id, 'oil')} height={220} />
+      <PhotoAndText photo={(height) => <PhotoCard photo={photoFor(oil.id, 'oil')} height={height} />}>
       <View style={{ gap: 12 }}>
         <IntensityMeter level={oil.intensity} />
         <ZText variant="display">{pick(oil.name, lang)}</ZText>
@@ -81,6 +83,7 @@ export function OilScreen({ oilId, cartLiters, onBack, onAdd }: Props) {
         <ZText variant="small">{tf('perLiter', { price: formatMoney(oil.pricePerLiter + pack.extraPerLiter, lang) })}</ZText>
         {tier ? <ZText variant="small">{tf('discountHint', { liters: tier.liters, pct: tier.pct })}</ZText> : null}
       </View>
+      </PhotoAndText>
     </Screen>
   );
 }

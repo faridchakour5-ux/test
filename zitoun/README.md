@@ -4,6 +4,9 @@ Application Android simple et élégante: le client choisit son **huile (de la p
 
 Français, arabe (droite à gauche) et anglais, au choix dès l'accueil, thème de jour par défaut (nuit au choix: bouton lune de l'accueil ou Réglages), 6 combinaisons de couleurs (« dictionnaire de couleurs »), 3 tailles de texte.
 
+## Téléphone, tablette, ordinateur
+Le site s'adapte (`src/components/layout.tsx`): produits en 1, 2 ou 3 colonnes, fiche avec la photo au-dessus ou à côté du texte, formulaires centrés à une largeur confortable.
+
 ## L'accueil: une scène animée, de jour ou de nuit (site et Android)
 Une poussière de grains dessine la bouteille d'huile et son rameau, le bol d'amlou ou le pot de miel, chacun dans son pays d'origine: une oliveraie, une arganeraie sur terre ocre, un champ de fleurs avec ses ruches devant l'Atlas enneigé; sous le soleil ou sous la lune. Le bouton rond passe au produit suivant, glisser le doigt fait tourner la scène, toucher le sol fait courir une onde de lumière. Tout est calculé par la carte graphique, sans image et sans réseau.
 

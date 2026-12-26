@@ -5,6 +5,7 @@ import { Chip } from '../components/Chip';
 import { PhotoCard } from '../components/PhotoCard';
 import { photoFor } from '../components/photos';
 import { Screen, Divider } from '../components/Screen';
+import { PhotoAndText } from '../components/layout';
 import { Stepper } from '../components/Stepper';
 import { ZText } from '../components/ZText';
 import { JARS, getJar, getTreat, jarPrice } from '../domain/catalog';
@@ -30,10 +31,11 @@ export function TreatScreen({ treatId, onBack, onAdd }: Props) {
   return (
     <Screen
       testID="treat"
+      wide
       onBack={onBack}
       footer={<Button testID="add-to-order" label={`${t('addToOrder')} · ${formatMoney(total, lang)}`} onPress={() => onAdd({ oilId: treat.id, packagingId: jar.id, count })} />}
     >
-      <PhotoCard photo={photoFor(treat.id, treat.kind)} height={220} />
+      <PhotoAndText photo={(height) => <PhotoCard photo={photoFor(treat.id, treat.kind)} height={height} />}>
       <View style={{ gap: 12 }}>
         <ZText variant="display">{pick(treat.name, lang)}</ZText>
         <ZText>{pick(treat.blurb, lang)}</ZText>
@@ -53,6 +55,7 @@ export function TreatScreen({ treatId, onBack, onAdd }: Props) {
         <ZText variant="heading" testID="weight-total">{tf('weightTotal', { weight: formatWeight(jar.grams * count, lang) })}</ZText>
         <ZText variant="small">{tf('perKg', { price: formatMoney(treat.pricePerKg, lang) })}</ZText>
       </View>
+      </PhotoAndText>
     </Screen>
   );
 }

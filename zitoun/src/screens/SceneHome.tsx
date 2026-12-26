@@ -33,12 +33,13 @@ export function SceneHome({ actions, resume, onOrder, onLost }: Props) {
   const current = CATEGORIES[index];
   // Écran large: texte d'un côté, produit de l'autre. Téléphone: produit en haut, texte en bas.
   const wide = width >= 820 && width > height;
+  const low = wide && height < 520; // téléphone couché: tout doit tenir sans défiler
   const side = isRtl(lang) ? -1 : 1;
 
   return (
     <StarScene testID="home" kind={kind} day={!isDark} shiftX={wide ? 0.3 * side : 0} shiftY={wide ? 0 : height < 720 ? 0.22 : 0.2} onLost={onLost}>
       {scrolled ? <View testID="scene-dim" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none', backgroundColor: colors.background, opacity: 0.86 }} /> : null}
-      <ScrollView testID="scene-scroll" onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 40)} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', gap: 24, paddingTop: insets.top + 12, paddingBottom: insets.bottom + (wide ? 44 : 18), paddingHorizontal: wide ? 48 : 22 }}>
+      <ScrollView testID="scene-scroll" onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 40)} scrollEventThrottle={32} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', gap: low ? 0 : 24, paddingTop: insets.top + 12, paddingBottom: insets.bottom + (wide && !low ? 44 : 18), paddingHorizontal: wide ? 48 : 22 }}>
         <View style={{ gap: 14 }}>
           <View style={{ flexDirection: rowDirection(lang), flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8 }}>
             <View style={{ flexDirection: rowDirection(lang), alignItems: 'center', gap: 8 }}>
@@ -51,12 +52,12 @@ export function SceneHome({ actions, resume, onOrder, onLost }: Props) {
         </View>
 
         {/* vide volontaire: c'est la place du produit */}
-        <View style={{ minHeight: wide ? 60 : Math.max(150, height * 0.3) }} />
+        <View style={{ minHeight: low ? 0 : wide ? 60 : Math.max(150, height * 0.3) }} />
 
-        <View style={{ gap: 18, width: '100%', maxWidth: wide ? 430 : 520, alignSelf: wide ? startAlign(lang) : 'center' }}>
+        <View style={{ gap: low ? 10 : 18, width: '100%', maxWidth: low ? 330 : wide ? 430 : 520, alignSelf: wide ? startAlign(lang) : 'center' }}>
           <View style={{ flexDirection: rowDirection(lang), alignItems: 'center', gap: 14 }}>
             <View style={{ flex: 1, gap: 4 }} accessibilityLiveRegion="polite">
-              <ZText testID="scene-title" variant="display" style={wide ? { fontSize: 58 * fontScale, lineHeight: 74 * fontScale } : undefined}>{t(current.title)}</ZText>
+              <ZText testID="scene-title" variant="display" style={wide && !low ? { fontSize: 58 * fontScale, lineHeight: 74 * fontScale } : undefined}>{t(current.title)}</ZText>
               <ZText color={colors.text}>{t(current.sub)}</ZText>
             </View>
             <Pressable testID="scene-next" accessibilityRole="button" accessibilityLabel={t('sceneNext')} onPress={() => setKind(CATEGORIES[(index + 1) % CATEGORIES.length].kind)}

@@ -1,8 +1,8 @@
 import React from 'react';
-import { View } from 'react-native';
 import { PhotoCard } from '../components/PhotoCard';
 import { CATEGORY_PHOTOS } from '../components/photos';
 import { Screen } from '../components/Screen';
+import { Grid, useCardHeight } from '../components/layout';
 import { ZText } from '../components/ZText';
 import { ProductKind } from '../domain/catalog';
 import { useLang } from '../i18n/LangContext';
@@ -17,14 +17,15 @@ export const CATEGORIES: { kind: ProductKind; title: StringKey; sub: StringKey }
 
 export function OilsScreen({ onBack, onCategory }: { onBack: () => void; onCategory: (kind: ProductKind) => void }) {
   const { t } = useLang();
+  const height = useCardHeight(250);
   return (
-    <Screen testID="oils" onBack={onBack}>
+    <Screen testID="oils" onBack={onBack} wide>
       <ZText variant="title">{t('productsTitle')}</ZText>
-      <View style={{ gap: 16 }}>
+      <Grid>
         {CATEGORIES.map((c) => (
-          <PhotoCard key={c.kind} testID={`cat-${c.kind}`} photo={CATEGORY_PHOTOS[c.kind]} title={t(c.title)} subtitle={t(c.sub)} height={250} onPress={() => onCategory(c.kind)} />
+          <PhotoCard key={c.kind} testID={`cat-${c.kind}`} photo={CATEGORY_PHOTOS[c.kind]} title={t(c.title)} subtitle={t(c.sub)} height={height} onPress={() => onCategory(c.kind)} />
         ))}
-      </View>
+      </Grid>
     </Screen>
   );
 }

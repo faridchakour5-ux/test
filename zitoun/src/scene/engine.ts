@@ -50,6 +50,10 @@ function program(gl: WebGL2RenderingContext, vertex: string, fragment: string): 
   return p;
 }
 
+// Moins de grains (téléphone, appareil lent) = des grains un peu plus gros: la forme reste aussi nette que sur le site.
+const FULL_SHAPE = 30000;
+export const grainScale = (shown: number): number => Math.min(1.5, Math.max(1, Math.sqrt(FULL_SHAPE / shown)));
+
 export function createEngine(gl: WebGL2RenderingContext, host: Host, first: ProductKind, startDay: boolean, place: SceneLayout): Engine {
   const { count, landCount, still } = host;
   const skyProgram = program(gl, SKY_VERTEX, SKY_FRAGMENT);
@@ -169,7 +173,7 @@ export function createEngine(gl: WebGL2RenderingContext, host: Host, first: Prod
     // La nuit, les grains ajoutent de la lumière (alpha 0); le jour, ils couvrent le fond comme de l'encre.
     common(dustProgram);
     gl.uniform1f(loc(dustProgram, 'morph'), morph); gl.uniform1f(loc(dustProgram, 'turn'), Math.sin(time * 0.16) * 0.32);
-    gl.uniform1f(loc(dustProgram, 'pixels'), h / 2); gl.uniform1f(loc(dustProgram, 'still'), still ? 0 : 1);
+    gl.uniform1f(loc(dustProgram, 'pixels'), (h / 2) * grainScale(shown)); gl.uniform1f(loc(dustProgram, 'still'), still ? 0 : 1);
     gl.bindVertexArray(dustArray);
     gl.drawArrays(gl.POINTS, 0, shown);
     host.present?.();
@@ -193,7 +197,7 @@ export function createEngine(gl: WebGL2RenderingContext, host: Host, first: Prod
     if (!held) { yawGoal *= 1 - Math.min(1, s * 0.25); pitchGoal *= 1 - Math.min(1, s * 0.25); }
     // Appareil lent: d'abord un fond moins fin, puis moins de grains, plutôt qu'une image saccadée.
     slow = dt > 0.03 && dt < 0.5 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 24) { slow = 0; if (skyScale > coarsest) skyScale = Math.max(coarsest, skyScale * 0.75); else { shown = Math.max(Math.round(count * 0.45), Math.round(shown * 0.8)); landShown = Math.max(Math.round(landCount * 0.45), Math.round(landShown * 0.8)); } }
+    if (slow > 24) { slow = 0; if (skyScale > coarsest) skyScale = Math.max(coarsest, skyScale * 0.75); else { shown = Math.max(Math.round(count * 0.6), Math.round(shown * 0.85)); landShown = Math.max(Math.round(landCount * 0.45), Math.round(landShown * 0.8)); } }
     paint();
   };
   const tick = (now: number) => { frame = requestAnimationFrame(tick); safely(() => step(now)); };

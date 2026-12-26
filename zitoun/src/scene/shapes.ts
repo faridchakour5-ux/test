@@ -114,14 +114,14 @@ function leaf(s: Sketch, base: V3, dir: V3, len: number, roll: number, c: V3) {
 function oil(s: Sketch) {
   const o: V3 = [0.28, 0, 0];
   const bottle: Profile = [[0, 0], [0.4, 0], [0.46, 0.06], [0.46, 1.2], [0.43, 1.36], [0.33, 1.52], [0.2, 1.65], [0.14, 1.78], [0.13, 2.12], [0.18, 2.14], [0.18, 2.24], [0.13, 2.24]];
-  s.revolve(bottle, 12, GLASS, o, 0.9, 1.25);
+  s.revolve(bottle, 26, GLASS, o, 1, 1.35);
   const outline = smooth(bottle.slice(3, 9).map(([r, y]) => [r, y, 0] as const));
-  for (let k = 0; k < 14; k++) s.line((t) => { const [r, y] = outline(t); const a = (k / 14) * TAU; return add(o, [r * Math.cos(a), y, r * Math.sin(a)]); }, 0.55, GLASS, 0.75, 0.6);
+  for (let k = 0; k < 14; k++) s.line((t) => { const [r, y] = outline(t); const a = (k / 14) * TAU; return add(o, [r * Math.cos(a), y, r * Math.sin(a)]); }, 0.7, GLASS, 0.8, 0.7);
   const inside: Profile = [[0, 0.06], [0.4, 0.06], [0.41, 0.1], [0.41, 1.12]];
   s.revolve(inside, 9, GOLD, o, 0.9, 1.1);
   s.disc(0.41, 1.12, 2, GOLD, o); s.ring(0.41, 1.12, 1.6, PALE, o, 1, 1);
-  for (const y of [0.04, 1.2]) s.ring(0.462, y, 1.2, GLASS, o, 0.9, 0.8);
-  s.ring(0.18, 2.14, 0.7, PALE, o); s.ring(0.18, 2.24, 0.7, PALE, o);
+  for (const y of [0.04, 1.2]) s.ring(0.462, y, 1.8, GLASS, o, 1, 1);
+  s.ring(0.18, 2.14, 0.9, GLASS, o, 1, 1); s.ring(0.18, 2.24, 0.9, GLASS, o, 1, 1);
   s.revolve([[0, 2.24], [0.1, 2.24], [0.12, 2.44], [0, 2.46]], 0.8, CLAY, o);
   // étiquette: un petit soleil gravé sur le verre
   s.line((t) => { const a = t * TAU; const r = 0.17 + 0.05 * Math.sign(Math.sin(a * 8)); const x = r * Math.cos(a); const y = 0.66 + r * Math.sin(a); return add(o, [x, y, Math.sqrt(0.47 * 0.47 - x * x)]); }, 1.4, PALE, 0.8, 0.8);
@@ -139,7 +139,7 @@ function oil(s: Sketch) {
     s.line((u) => add(p, add(mul(sub(c, p), u), [0.03 * Math.sin(u * Math.PI), 0, 0])), 0.3, LEAF, 0.7, 0.7);
     s.ellipsoid(c, [dx, 1, 0.1], 0.135, 0.1, 2.3, OLIVE, 0, 1.35);
   }
-  s.dust([0, 1.2, 0], [2.1, 1.6, 1.4], 6, GOLD);
+  s.dust([0, 1.2, 0], [2.1, 1.6, 1.4], 4, GOLD);
 }
 
 function amlou(s: Sketch) {

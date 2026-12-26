@@ -18,7 +18,7 @@ import { CATEGORIES } from './OilsScreen';
 
 interface Props { actions: React.ReactNode; resume: React.ReactNode; onOrder: () => void; onLost: () => void }
 
-// Accueil: la mer, le soleil ou la lune, et une poussière lumineuse qui dessine le produit choisi.
+// Accueil: le produit choisi, dessiné en poussière de grains, dans son pays d'origine, sous le soleil ou la lune.
 // Jour ou nuit selon le thème (réglage « Thème », ou bouton soleil/lune en haut).
 export function SceneHome({ actions, resume, onOrder, onLost }: Props) {
   const { colors, fontScale, isDark } = useTheme();

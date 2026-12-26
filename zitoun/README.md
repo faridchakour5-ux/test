@@ -5,9 +5,9 @@ Application Android simple et élégante: le client choisit son **huile (de la p
 Français, arabe (droite à gauche) et anglais, au choix dès l'accueil, thème de jour par défaut (nuit au choix: bouton lune de l'accueil ou Réglages), 6 combinaisons de couleurs (« dictionnaire de couleurs »), 3 tailles de texte.
 
 ## L'accueil: une scène animée, de jour ou de nuit (site et Android)
-L'accueil est une mer, sous le soleil ou sous la lune, où une poussière de grains dessine la bouteille d'huile et son rameau, le bol d'amlou ou le pot de miel. Le bouton rond passe au produit suivant, glisser le doigt fait tourner la scène, toucher l'eau fait des ronds. Tout est calculé par la carte graphique, sans image et sans réseau.
+Une poussière de grains dessine la bouteille d'huile et son rameau, le bol d'amlou ou le pot de miel, chacun dans son pays d'origine: une oliveraie, une arganeraie sur terre ocre, un champ de fleurs avec ses ruches devant l'Atlas enneigé; sous le soleil ou sous la lune. Le bouton rond passe au produit suivant, glisser le doigt fait tourner la scène, toucher le sol fait courir une onde de lumière. Tout est calculé par la carte graphique, sans image et sans réseau.
 
-- `src/scene/`: `shapes.ts` (les formes), `shaders.ts` (ciel, mer, grains), `engine.ts` (le moteur, commun aux deux versions).
+- `src/scene/`: `shapes.ts` (les formes), `land.ts` (les paysages), `shaders.ts` (ciel, montagnes, sol, grains), `engine.ts` (le moteur, commun aux deux versions).
 - `src/components/StarScene.web.tsx` (site, WebGL2) et `StarScene.tsx` (Android, module `expo-gl`); `src/screens/SceneHome.tsx` (textes et boutons).
 - L'appareil peine: le fond puis le nombre de grains sont réduits. Appareil sans la bonne version graphique, ou erreur: l'accueil classique s'affiche. Sur Android, si l'application s'est fermée brutalement deux fois de suite au démarrage de la scène, elle n'est plus lancée.
 - Image fixe si la personne a demandé « moins d'animations ».

@@ -1,5 +1,6 @@
 import { ProductKind } from '../domain/catalog';
-import { COPY_FRAGMENT, DUST_FRAGMENT, DUST_VERTEX, MAX_RIPPLES, SKY_FRAGMENT, SKY_VERTEX } from './shaders';
+import { COPY_FRAGMENT, DUST_FRAGMENT, DUST_VERTEX, LAND_FRAGMENT, LAND_VERTEX, MAX_RIPPLES, SKY_FRAGMENT, SKY_VERTEX } from './shaders';
+import { buildLand } from './land';
 import { STRIDE, buildShape } from './shapes';
 
 // Moteur de la scène d'accueil, commun au site (WebGL2) et à Android (OpenGL ES 3 par expo-gl). Aucune bibliothèque 3D.
@@ -7,7 +8,8 @@ import { STRIDE, buildShape } from './shapes';
 // Il réduit la finesse si l'appareil peine, et dessine une image fixe si la personne a demandé « moins d'animations ».
 export interface SceneLayout { shiftX: number; shiftY: number } // déplacement du sujet, en fraction de demi-écran
 export interface Host {
-  count: number; // nombre de grains
+  count: number; // nombre de grains du produit
+  landCount: number; // nombre de grains du paysage
   still: boolean;
   scale: number; // pixels réels par point d'écran
   size: () => { width: number; height: number }; // en pixels réels
@@ -49,11 +51,12 @@ function program(gl: WebGL2RenderingContext, vertex: string, fragment: string): 
 }
 
 export function createEngine(gl: WebGL2RenderingContext, host: Host, first: ProductKind, startDay: boolean, place: SceneLayout): Engine {
-  const { count, still } = host;
+  const { count, landCount, still } = host;
   const skyProgram = program(gl, SKY_VERTEX, SKY_FRAGMENT);
   const copyProgram = program(gl, SKY_VERTEX, COPY_FRAGMENT);
   const dustProgram = program(gl, DUST_VERTEX, DUST_FRAGMENT);
-  const cache = new Map<WebGLProgram, Map<string, WebGLUniformLocation | null>>([[skyProgram, new Map()], [copyProgram, new Map()], [dustProgram, new Map()]]);
+  const landProgram = program(gl, LAND_VERTEX, LAND_FRAGMENT);
+  const cache = new Map<WebGLProgram, Map<string, WebGLUniformLocation | null>>([[skyProgram, new Map()], [copyProgram, new Map()], [dustProgram, new Map()], [landProgram, new Map()]]);
   const loc = (p: WebGLProgram, name: string) => { const m = cache.get(p)!; if (!m.has(name)) m.set(name, gl.getUniformLocation(p, name)); return m.get(name)!; };
 
   const triangle = gl.createBuffer();
@@ -84,6 +87,19 @@ export function createEngine(gl: WebGL2RenderingContext, host: Host, first: Prod
     if (!buffers.has(kind)) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, buildShape(kind, count), gl.STATIC_DRAW); buffers.set(kind, b); }
     return buffers.get(kind)!;
   };
+  const lands = new Map<ProductKind, WebGLVertexArrayObject | null>();
+  const landOf = (kind: ProductKind) => {
+    if (!lands.has(kind)) {
+      const array = gl.createVertexArray(); gl.bindVertexArray(array);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, buildLand(kind, landCount), gl.STATIC_DRAW);
+      for (const [name, size, offset] of [['pos', 3, 0], ['nrm', 3, 3], ['col', 3, 6], ['looks', 2, 9]] as const) {
+        const a = gl.getAttribLocation(landProgram, name);
+        gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, STRIDE * 4, offset * 4);
+      }
+      lands.set(kind, array);
+    }
+    return lands.get(kind)!;
+  };
   const dustArray = gl.createVertexArray();
   gl.bindVertexArray(dustArray);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -103,7 +119,7 @@ export function createEngine(gl: WebGL2RenderingContext, host: Host, first: Prod
   bind(first, 'A'); bind(first, 'B');
   let day = startDay ? 1 : 0; let dayGoal = day;
   let yaw = 0; let pitch = 0; let yawGoal = 0; let pitchGoal = 0; let held = false;
-  let skyScale = Math.min(1, 1.25 / host.scale); let shown = count; const coarsest = Math.min(0.5, 0.65 / host.scale);
+  let skyScale = Math.min(1, 1.25 / host.scale); let shown = count; let landShown = landCount; let grown = still ? 1 : 0; const coarsest = Math.min(0.5, 0.65 / host.scale);
   let time = still ? 12 : 0; let last = 0; let frame = 0; let slow = 0; let warm = 0; let dead = false;
   const ripples = new Float32Array(MAX_RIPPLES * 3).fill(-1); let ripple = 0;
   const camera = { eye: [0, 0, 0], view: new Float32Array(9), focal: 1, aspect: 1 };
@@ -134,19 +150,28 @@ export function createEngine(gl: WebGL2RenderingContext, host: Host, first: Prod
     gl.uniform3f(loc(skyProgram, 'glow'), g[0], g[1], g[2]);
     gl.uniform3f(loc(skyProgram, 'moon'), LIGHT[0], LIGHT[1], LIGHT[2]);
     gl.uniform3fv(loc(skyProgram, 'ripples'), ripples);
+    const m = morph * morph * (3 - 2 * morph); const part = KINDS.map((k) => (k === from ? 1 - m : 0) + (k === to ? m : 0));
+    gl.uniform3f(loc(skyProgram, 'land'), part[0], part[1], part[2]);
     gl.bindVertexArray(skyArray); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
     gl.useProgram(copyProgram); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, picture); gl.uniform1i(loc(copyProgram, 'picture'), 0);
     gl.bindVertexArray(copyArray); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // La nuit, les grains ajoutent de la lumière (alpha 0); le jour, ils couvrent le fond comme de l'encre.
+    // Le paysage: l'ancien rentre dans le sol pendant la première moitié de la transformation, le nouveau pousse ensuite.
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const scenery = landOf(morph < 0.4 ? from : to);
+    common(landProgram);
+    gl.uniform1f(loc(landProgram, 'pixels'), h / 2); gl.uniform1f(loc(landProgram, 'still'), still ? 0 : 1);
+    gl.uniform1f(loc(landProgram, 'grow'), Math.min(grown, morph < 0.4 ? 1 - morph / 0.4 : (morph - 0.4) / 0.6));
+    gl.bindVertexArray(scenery); gl.drawArrays(gl.POINTS, landCount - landShown, landShown);
+
+    // La nuit, les grains ajoutent de la lumière (alpha 0); le jour, ils couvrent le fond comme de l'encre.
     common(dustProgram);
     gl.uniform1f(loc(dustProgram, 'morph'), morph); gl.uniform1f(loc(dustProgram, 'turn'), Math.sin(time * 0.16) * 0.32);
     gl.uniform1f(loc(dustProgram, 'pixels'), h / 2); gl.uniform1f(loc(dustProgram, 'still'), still ? 0 : 1);
     gl.bindVertexArray(dustArray);
-    for (const mirror of [1, 0]) { gl.uniform1f(loc(dustProgram, 'mirror'), mirror); gl.drawArrays(gl.POINTS, 0, shown); }
+    gl.drawArrays(gl.POINTS, 0, shown);
     host.present?.();
   };
   const pause = () => { if (frame) cancelAnimationFrame(frame); frame = 0; };
@@ -161,13 +186,14 @@ export function createEngine(gl: WebGL2RenderingContext, host: Host, first: Prod
     time += s;
     if (morph < 1) morph = Math.min(1, morph + s / MORPH_SECONDS);
     else if (queued) { const k = queued; queued = null; if (k !== to) begin(k); }
-    else if (time > warm + 1.2 && buffers.size < KINDS.length) { warm = time; bufferOf(KINDS.find((k) => !buffers.has(k))!); last = 0; } // prépare les autres formes à l'avance
+    else if (time > warm + 1.2 && buffers.size < KINDS.length) { warm = time; const k = KINDS.find((x) => !buffers.has(x))!; bufferOf(k); landOf(k); last = 0; } // prépare les autres formes à l'avance
+    grown = Math.min(1, grown + s / 1.4);
     if (day !== dayGoal) day = dayGoal > day ? Math.min(1, day + s / DAWN_SECONDS) : Math.max(0, day - s / DAWN_SECONDS);
     yaw += (yawGoal - yaw) * Math.min(1, s * 5); pitch += (pitchGoal - pitch) * Math.min(1, s * 5);
     if (!held) { yawGoal *= 1 - Math.min(1, s * 0.25); pitchGoal *= 1 - Math.min(1, s * 0.25); }
     // Appareil lent: d'abord un fond moins fin, puis moins de grains, plutôt qu'une image saccadée.
     slow = dt > 0.03 && dt < 0.5 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 24) { slow = 0; if (skyScale > coarsest) skyScale = Math.max(coarsest, skyScale * 0.75); else shown = Math.max(Math.round(count * 0.45), Math.round(shown * 0.8)); }
+    if (slow > 24) { slow = 0; if (skyScale > coarsest) skyScale = Math.max(coarsest, skyScale * 0.75); else { shown = Math.max(Math.round(count * 0.45), Math.round(shown * 0.8)); landShown = Math.max(Math.round(landCount * 0.45), Math.round(landShown * 0.8)); } }
     paint();
   };
   const tick = (now: number) => { frame = requestAnimationFrame(tick); safely(() => step(now)); };

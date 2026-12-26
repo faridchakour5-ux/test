@@ -60,7 +60,7 @@ export function StarScene(props: StarSceneProps) {
     const still = ready?.still ?? false;
     try {
       engine.current = createEngine(gl, {
-        count: 24000, still, scale: PixelRatio.get(),
+        count: 22000, landCount: 20000, still, scale: PixelRatio.get(),
         size: () => ({ width: gl.drawingBufferWidth, height: gl.drawingBufferHeight }),
         present: () => {
           gl.endFrameEXP();

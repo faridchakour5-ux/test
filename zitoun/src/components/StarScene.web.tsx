@@ -20,7 +20,7 @@ function start(canvas: HTMLCanvasElement, area: HTMLElement, p: StarSceneProps, 
   if (!gl) throw new Error('WebGL2');
   const scale = Math.min(window.devicePixelRatio || 1, 2);
   const engine = createEngine(gl, {
-    count: Math.min(window.innerWidth, window.innerHeight) < 600 ? 34000 : 60000,
+    ...(Math.min(window.innerWidth, window.innerHeight) < 600 ? { count: 30000, landCount: 30000 } : { count: 50000, landCount: 60000 }),
     still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     scale,
     size: () => {

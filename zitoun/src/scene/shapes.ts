@@ -4,7 +4,7 @@ import { ProductKind } from '../domain/catalog';
 // Tout est calculé ici (aucune image, aucun modèle 3D à télécharger) et toujours de la même façon (hasard à graine fixe).
 // Un point = 11 nombres: position (3), normale (3, nulle pour un trait), couleur (3), taille, brillance.
 export const STRIDE = 11;
-type V3 = readonly [number, number, number];
+export type V3 = readonly [number, number, number];
 type Curve = (t: number) => V3;
 type Profile = readonly (readonly [number, number])[]; // (rayon, hauteur) du bas vers le haut
 
@@ -28,7 +28,7 @@ const TILE: V3 = [0.35, 0.78, 0.86];
 const AMBER: V3 = [1, 0.62, 0.12];
 const WAX: V3 = [1, 0.82, 0.38];
 
-function random(seed: number): () => number {
+export function random(seed: number): () => number {
   let a = seed;
   return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }

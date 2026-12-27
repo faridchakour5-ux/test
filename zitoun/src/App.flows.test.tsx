@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React from 'react';
-import { BackHandler, Linking, Share } from 'react-native';
+import { AppState, BackHandler, Linking, Share } from 'react-native';
 import App from '../App';
 import { STORAGE_KEY } from './state/data';
 import { t } from './i18n/strings';
@@ -63,7 +63,7 @@ describe('parcours de commande', () => {
     const message = decodeURIComponent(url.split('?text=')[1]);
     for (const part of ['Amina B.', '06 12 34 56 78', 'Casablanca', 'Doux du Saïss', '2 × Bidon 5 L', 'mer. 25 nov.', 'Matin', 'Remise volume (5 %)']) expect(message).toContain(part);
     expect(await screen.findByTestId('done')).toBeTruthy();
-    expect(screen.getByText(t('fr', 'doneBody'))).toBeTruthy();
+    expect(screen.getByText(t('fr', 'doneAsk'))).toBeTruthy();
     // La commande est gardée, le panier est vidé, la date n'est pas conservée.
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
     const saved = JSON.parse((await AsyncStorage.getItem(STORAGE_KEY)) as string);
@@ -95,6 +95,7 @@ describe('parcours de commande', () => {
     expect(screen.getByText(t('fr', 'eCity'))).toBeTruthy();
     expect(screen.getByText(t('fr', 'eAddress'))).toBeTruthy();
     expect(screen.getByText(t('fr', 'eDate'))).toBeTruthy();
+    expect(screen.getByText(t('fr', 'eSlot'))).toBeTruthy();
     expect(screen.queryByTestId('review')).toBeNull();
     await fillDelivery({ phone: '0512345678' });
     await press('delivery-next');
@@ -342,5 +343,90 @@ describe('jour et nuit', () => {
     await waitFor(async () => expect(JSON.parse((await AsyncStorage.getItem(STORAGE_KEY))!)).toMatchObject({ appearance: 'dark' }));
     await press('toggle-night');
     await waitFor(async () => expect(JSON.parse((await AsyncStorage.getItem(STORAGE_KEY))!)).toMatchObject({ appearance: 'light' }));
+  });
+});
+
+describe('corrections de l\'audit', () => {
+  const saved = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 450)); }); return JSON.parse((await AsyncStorage.getItem(STORAGE_KEY)) as string); };
+  const upToSend = async () => { await boot(); await orderOneOil(); await fillDelivery(); await press('delivery-next'); await press('send-whatsapp'); await screen.findByTestId('done'); };
+
+  it('commande jamais perdue: « pas encore envoyée » jusqu\'à la réponse du client, et WhatsApp se rouvre avec le même message', async () => {
+    await upToSend();
+    expect((await saved()).orders[0]).toMatchObject({ sent: false, message: expect.stringContaining('Amina B.') });
+    await press('done-reopen');
+    await waitFor(() => expect(openURL).toHaveBeenCalledTimes(2));
+    expect(openURL.mock.calls[1][0]).toBe(openURL.mock.calls[0][0]);
+    await press('done-later');
+    await press('unsent-order'); // rappel sur l'accueil
+    const { id } = (await saved()).orders[0];
+    expect(await screen.findByText(t('fr', 'notSent'))).toBeTruthy();
+    await press(`send-${id}`);
+    await waitFor(() => expect(openURL).toHaveBeenCalledTimes(3));
+    await press('done-sent');
+    expect(await screen.findByText(t('fr', 'doneThanks'))).toBeTruthy();
+    await press('done-button');
+    expect(screen.queryByTestId('unsent-order')).toBeNull();
+    expect((await saved()).orders).toEqual([expect.objectContaining({ sent: true, message: '' })]);
+  });
+
+  it('date dépassée: on ne renvoie pas une commande impossible, on propose de recommander', async () => {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ orders: [{ id: 'ZT-1', createdAt: '2026-11-01T10:00:00.000Z', lines: [{ oilId: 'saiss-doux', packagingId: 'can5', count: 2 }], liters: 10, total: 900, cityId: 'rabat', day: '2026-11-04', sent: false, message: 'Bonjour' }] }));
+    await boot();
+    await press('open-orders');
+    expect(await screen.findByText(t('fr', 'tooLate'))).toBeTruthy();
+    expect(screen.queryByTestId('send-ZT-1')).toBeNull();
+    expect(screen.getByTestId('reorder-ZT-1')).toBeTruthy();
+    expect(screen.getByText(/2 × Bidon 5 L/)).toBeTruthy();
+    expect(screen.getByText(/Livraison: .*Rabat/)).toBeTruthy();
+  });
+
+  it('passage dans une autre application: sauvegarde immédiate, sans attendre le minuteur', async () => {
+    const listeners: ((s: string) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation(((_e: string, h: (s: string) => void) => { listeners.push(h); return { remove: () => {} }; }) as never);
+    await boot();
+    await press('toggle-night');
+    await act(async () => { listeners.forEach((h) => h('background')); });
+    expect(JSON.parse((await AsyncStorage.getItem(STORAGE_KEY)) as string)).toMatchObject({ appearance: 'dark' });
+  });
+
+  it('autre ville: le nom écrit par le client part au vendeur, frais à confirmer', async () => {
+    await boot();
+    await orderOneOil();
+    await fillDelivery();
+    await press('city-other');
+    await press('day-2026-11-26');
+    await press('delivery-next');
+    expect(await screen.findByText(t('fr', 'eCity'))).toBeTruthy(); // nom de la ville oublié
+    await type('field-city', 'Safi');
+    await press('delivery-next');
+    expect(await screen.findByText(t('fr', 'feeToConfirm'))).toBeTruthy();
+    await press('send-whatsapp');
+    await waitFor(() => expect(openURL).toHaveBeenCalled());
+    expect(decodeURIComponent(openURL.mock.calls[0][0] as string)).toContain('Ville : Safi');
+  });
+
+  it('une question: WhatsApp s\'ouvre avec le vendeur', async () => {
+    await boot();
+    await press('open-settings');
+    await press('contact-seller');
+    expect(decodeURIComponent(openURL.mock.calls[0][0] as string)).toBe(`https://wa.me/212612345678?text=${t('fr', 'contactMessage')}`);
+  });
+  it('sans numéro de vendeur: pas de bouton « une question »', async () => {
+    delete process.env.TEST_SELLER;
+    await boot();
+    await press('open-settings');
+    expect(screen.queryByTestId('contact-seller')).toBeNull();
+  });
+
+  it('effacer mes données: demande confirmation, puis efface tout sauf la langue et l\'apparence', async () => {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: 'en', palette: 'majorelle', customer: { name: 'Amina B.', address: '12 rue' }, cart: [{ oilId: 'saiss-doux', packagingId: 'can5', count: 1 }], orders: [{ id: 'ZT-1', createdAt: '2026-11-01T10:00:00.000Z', lines: [{ oilId: 'saiss-doux', packagingId: 'can5', count: 1 }], liters: 5, total: 500, cityId: 'rabat', day: '2026-11-04' }] }));
+    await boot();
+    await press('open-settings');
+    await press('erase');
+    await press('erase-no');
+    await press('erase');
+    await press('erase-yes');
+    expect(await screen.findByTestId('erased')).toBeTruthy();
+    expect(await saved()).toMatchObject({ lang: 'en', palette: 'majorelle', cart: [], orders: [], customer: { name: '', address: '' } });
   });
 });

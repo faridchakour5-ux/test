@@ -2,7 +2,10 @@ import { Bilingual } from './catalog';
 import { Lang } from '../i18n/strings';
 
 // ⚠️ EXEMPLES À ADAPTER: villes desservies, frais de livraison (dirhams) et délai minimal (jours) sont fictifs.
-export interface City { id: string; name: Bilingual; fee: number; leadDays: number }
+// `fee: null` = frais à confirmer par le vendeur.
+export interface City { id: string; name: Bilingual; fee: number | null; leadDays: number }
+// « Autre ville »: le client écrit le nom de sa ville, le vendeur confirme les frais et la date sur WhatsApp.
+export const OTHER_CITY = 'other';
 export const CITIES: City[] = [
   { id: 'casablanca', name: { fr: 'Casablanca', ar: 'الدار البيضاء', en: 'Casablanca' }, fee: 25, leadDays: 1 },
   { id: 'mohammedia', name: { fr: 'Mohammedia', ar: 'المحمدية', en: 'Mohammedia' }, fee: 30, leadDays: 1 },
@@ -15,6 +18,7 @@ export const CITIES: City[] = [
   { id: 'tanger', name: { fr: 'Tanger', ar: 'طنجة', en: 'Tangier' }, fee: 50, leadDays: 3 },
   { id: 'agadir', name: { fr: 'Agadir', ar: 'أكادير', en: 'Agadir' }, fee: 50, leadDays: 3 },
   { id: 'oujda', name: { fr: 'Oujda', ar: 'وجدة', en: 'Oujda' }, fee: 60, leadDays: 3 },
+  { id: OTHER_CITY, name: { fr: 'Autre ville', ar: 'مدينة أخرى', en: 'Another city' }, fee: null, leadDays: 3 },
 ];
 export const getCity = (id: string): City | undefined => CITIES.find((c) => c.id === id);
 
@@ -39,18 +43,36 @@ export function addDays(day: string, n: number): string {
   return toDay(d);
 }
 
+// ⚠️ EXEMPLES À ADAPTER: heure limite de commande et jours sans livraison.
+// Après cette heure, la commande compte comme passée le lendemain (le vendeur a le temps de la préparer).
+export const CUTOFF_HOUR = 16;
+export const CLOSED_WEEKDAYS: number[] = [0]; // 0 = dimanche … 6 = samedi
+// Jours fériés à date fixe au Maroc (MM-JJ).
+export const CLOSED_YEARLY: string[] = ['01-01', '01-11', '01-14', '05-01', '07-30', '08-14', '08-20', '08-21', '10-31', '11-06', '11-18'];
+// Fêtes religieuses et congés du vendeur: leur date change chaque année, à ajouter ici (AAAA-MM-JJ).
+export const CLOSED_DAYS: string[] = [];
+
+export const orderDay = (now: Date): string => (now.getHours() >= CUTOFF_HOUR ? addDays(toDay(now), 1) : toDay(now));
+export function isClosed(day: string): boolean {
+  const d = parseDay(day);
+  return !d || CLOSED_WEEKDAYS.includes(d.getDay()) || CLOSED_YEARLY.includes(day.slice(5)) || CLOSED_DAYS.includes(day);
+}
+
 // Premier jour de livraison possible depuis `today` pour cette ville (ville inconnue: délai le plus long, par prudence).
 export function earliestDay(today: string, cityId?: string | null): string {
   const lead = (cityId && getCity(cityId)?.leadDays) || Math.max(...CITIES.map((c) => c.leadDays));
-  return addDays(today, lead);
+  let day = addDays(today, lead);
+  for (let i = 0; i < MAX_DAYS_AHEAD && isClosed(day); i++) day = addDays(day, 1);
+  return day;
 }
 export const latestDay = (today: string): string => addDays(today, MAX_DAYS_AHEAD);
 export const availableDays = (today: string, cityId?: string | null, count = DAY_CHIPS): string[] => {
-  const first = earliestDay(today, cityId);
-  return Array.from({ length: count }, (_, i) => addDays(first, i)).filter((d) => d <= latestDay(today));
+  const days: string[] = [];
+  for (let d = earliestDay(today, cityId); d <= latestDay(today) && days.length < count; d = addDays(d, 1)) if (!isClosed(d)) days.push(d);
+  return days;
 };
 export const isDeliverable = (day: string, today: string, cityId?: string | null): boolean =>
-  parseDay(day) !== null && day >= earliestDay(today, cityId) && day <= latestDay(today);
+  parseDay(day) !== null && !isClosed(day) && day >= earliestDay(today, cityId) && day <= latestDay(today);
 
 const WEEKDAYS: Record<Lang, string[]> = {
   fr: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],

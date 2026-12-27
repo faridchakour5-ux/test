@@ -1,8 +1,8 @@
 import { INTENSITIES, JARS, OILS, PACKAGINGS, TREATS, getOil, getTreat, jarPrice, resolveLine, oilsByIntensity, INTENSITY_LABEL, INTENSITY_DESC, USE_LABEL } from './catalog';
-import { CITIES, addDays, availableDays, earliestDay, formatDay, isDeliverable, latestDay, parseDay, toDay, MAX_DAYS_AHEAD } from './delivery';
+import { CITIES, CUTOFF_HOUR, OTHER_CITY, isClosed, orderDay, addDays, availableDays, earliestDay, formatDay, isDeliverable, latestDay, parseDay, toDay, MAX_DAYS_AHEAD } from './delivery';
 import { formatMoney } from './money';
 import { formatWeight } from './weight';
-import { formatLocalPhone, normalizeMoroccanPhone } from './phone';
+import { formatLocalPhone, normalizePhone } from './phone';
 import { FREE_DELIVERY_FROM, MAX_ORDER_LITERS, VOLUME_TIERS, discountPct, nextTier, quote } from './pricing';
 import { CartLine, Customer, EMPTY_CUSTOMER, MAX_COUNT_PER_LINE, addLine, buildOrderMessage, cartLiters, newOrderId, removeLine, setLineCount, validateOrder, whatsappUrl } from './order';
 import { fr } from '../i18n/locales/fr';
@@ -121,11 +121,11 @@ describe('dates de livraison', () => {
     expect(earliestDay(today, 'nulle-part')).toBe(addDays(today, Math.max(...CITIES.map((c) => c.leadDays))));
     expect(earliestDay(today, null)).toBe(earliestDay(today, ''));
   });
-  it('jours proposés: commencent au premier jour possible, sont consécutifs et ne dépassent jamais l\'horizon', () => {
+  it('jours proposés: commencent au premier jour possible, ne sautent que les jours fermés et ne dépassent jamais l\'horizon', () => {
     const today = '2026-11-23';
     const days = availableDays(today, 'rabat');
     expect(days[0]).toBe(earliestDay(today, 'rabat'));
-    days.forEach((d, i) => i > 0 && expect(d).toBe(addDays(days[i - 1], 1)));
+    for (let d = days[0]; d <= days[days.length - 1]; d = addDays(d, 1)) expect([d, days.includes(d)]).toEqual([d, !isClosed(d)]);
     expect(days.every((d) => d <= latestDay(today))).toBe(true);
     expect(availableDays(today, 'rabat', 500).length).toBeLessThanOrEqual(MAX_DAYS_AHEAD + 1);
   });
@@ -148,7 +148,7 @@ describe('dates de livraison', () => {
   it('villes: identifiants uniques, frais entiers ≥ 0, délais ≥ 1, noms dans les 2 langues', () => {
     expect(new Set(CITIES.map((c) => c.id)).size).toBe(CITIES.length);
     for (const c of CITIES) {
-      expect(Number.isInteger(c.fee) && c.fee >= 0).toBe(true);
+      expect(c.id === OTHER_CITY ? c.fee === null : Number.isInteger(c.fee) && c.fee! >= 0).toBe(true);
       expect(c.leadDays).toBeGreaterThanOrEqual(1);
       expect(c.name.fr && c.name.ar && c.name.en).toBeTruthy();
     }
@@ -158,16 +158,16 @@ describe('dates de livraison', () => {
 describe('téléphone marocain', () => {
   it('accepte les écritures usuelles et renvoie +212…', () => {
     for (const ok of ['06 12 34 56 78', '0612345678', '06.12.34.56.78', '06-12-34-56-78', '+212612345678', '+212 6 12 34 56 78', '00212612345678', '212612345678', '(06) 12 34 56 78', ' 0712345678 ']) {
-      expect(normalizeMoroccanPhone(ok)).toBe(`+212${ok.includes('07') ? '712345678' : '612345678'}`);
+      expect(normalizePhone(ok)).toBe(`+212${ok.includes('07') ? '712345678' : '612345678'}`);
     }
   });
   it('accepte les chiffres arabes', () => {
-    expect(normalizeMoroccanPhone('٠٦١٢٣٤٥٦٧٨')).toBe('+212612345678');
-    expect(normalizeMoroccanPhone('۰۶۱۲۳۴۵۶۷۸')).toBe('+212612345678');
+    expect(normalizePhone('٠٦١٢٣٤٥٦٧٨')).toBe('+212612345678');
+    expect(normalizePhone('۰۶۱۲۳۴۵۶۷۸')).toBe('+212612345678');
   });
   it('refuse le reste: trop court/long, fixe 05, mauvais préfixe, lettres, vide, sans 0 ni indicatif', () => {
-    for (const bad of ['', '   ', '0612345', '061234567890', '0512345678', '0812345678', '612345678', '+33612345678', '06 12 34 56 7a', 'abc', '0612345678; rm', '+2126123456789']) expect(normalizeMoroccanPhone(bad)).toBeNull();
-    expect(normalizeMoroccanPhone(undefined as never)).toBeNull();
+    for (const bad of ['', '   ', '0612345', '061234567890', '0512345678', '0812345678', '612345678', '+3361', '+212512345678', '06 12 34 56 7a', 'abc', '0612345678; rm', '+2126123456789']) expect(normalizePhone(bad)).toBeNull();
+    expect(normalizePhone(undefined as never)).toBeNull();
   });
   it('affichage lisible', () => {
     expect(formatLocalPhone('+212612345678')).toBe('06 12 34 56 78');
@@ -225,12 +225,12 @@ describe('panier', () => {
 describe('validation de la commande', () => {
   const today = '2026-11-23';
   const cart: CartLine[] = [{ oilId: OILS[0].id, packagingId: 'can5', count: 1 }];
-  const ok: Customer = { name: 'Amina B.', phone: '06 12 34 56 78', cityId: 'casablanca', address: '12 rue des Orangers, Maârif', day: earliestDay(today, 'casablanca'), slot: 'morning', note: '' };
+  const ok: Customer = { name: 'Amina B.', phone: '06 12 34 56 78', cityId: 'casablanca', cityOther: '', address: '12 rue des Orangers, Maârif', day: earliestDay(today, 'casablanca'), slot: 'morning', note: '' };
 
   it('commande complète: aucune erreur', () => expect(validateOrder(cart, ok, today)).toEqual([]));
   it('commande vide: eEmpty en premier', () => expect(validateOrder([], ok, today)).toEqual(['eEmpty']));
   it('formulaire vide: toutes les erreurs, dans l\'ordre d\'affichage', () => {
-    expect(validateOrder(cart, EMPTY_CUSTOMER, today)).toEqual(['eName', 'ePhone', 'eCity', 'eAddress', 'eDate']);
+    expect(validateOrder(cart, EMPTY_CUSTOMER, today)).toEqual(['eName', 'ePhone', 'eCity', 'eAddress', 'eDate', 'eSlot']);
   });
   it('chaque champ est vérifié séparément', () => {
     expect(validateOrder(cart, { ...ok, name: 'A' }, today)).toEqual(['eName']);
@@ -240,7 +240,7 @@ describe('validation de la commande', () => {
     expect(validateOrder(cart, { ...ok, cityId: 'atlantide' }, today)).toEqual(['eCity', 'eDate']); // ville inconnue: délai le plus long, donc la date trop proche est refusée aussi
     expect(validateOrder(cart, { ...ok, address: 'rue' }, today)).toEqual(['eAddress']);
     expect(validateOrder(cart, { ...ok, address: 'a'.repeat(201) }, today)).toEqual(['eAddress']);
-    expect(validateOrder(cart, { ...ok, slot: '' }, today)).toEqual(['eDate']);
+    expect(validateOrder(cart, { ...ok, slot: '' }, today)).toEqual(['eSlot']);
   });
   it('date: trop tôt pour la ville, passée, invalide ou trop lointaine = eDate', () => {
     for (const day of [today, addDays(today, -3), '2026-02-31', '', addDays(today, MAX_DAYS_AHEAD + 1)]) expect(validateOrder(cart, { ...ok, day }, today)).toEqual(['eDate']);
@@ -258,7 +258,7 @@ describe('numéro de commande et message', () => {
   });
 
   const today = '2026-11-23';
-  const customer: Customer = { name: 'Amina B.', phone: '0612345678', cityId: 'casablanca', address: '12 rue des Orangers, Maârif', day: '2026-11-25', slot: 'afternoon', note: 'Sonner deux fois' };
+  const customer: Customer = { name: 'Amina B.', phone: '0612345678', cityId: 'casablanca', cityOther: '', address: '12 rue des Orangers, Maârif', day: '2026-11-25', slot: 'afternoon', note: 'Sonner deux fois' };
   const cart: CartLine[] = [{ oilId: 'saiss-doux', packagingId: 'can5', count: 2 }, { oilId: 'rif-intense', packagingId: 'bottle1', count: 3 }];
 
   it('le message contient tout ce dont le vendeur a besoin (client, livraison, lignes, remise, total, remarque)', () => {
@@ -268,12 +268,12 @@ describe('numéro de commande et message', () => {
     expect(msg).toContain('Remise volume (5 %)'); // 13 L ≥ 10 L
     expect(msg).toContain(`Livraison : ${q.freeDelivery ? 'Offerte' : formatMoney(q.deliveryFee!, 'fr')}`);
   });
-  it('sans remise ni remarque: ces lignes n\'apparaissent pas; sans ville: livraison « — »', () => {
+  it('sans remise ni remarque: ces lignes n\'apparaissent pas; sans ville: livraison à confirmer', () => {
     const q = quote([{ oilId: 'saiss-doux', packagingId: 'can2', count: 1 }], 'casablanca');
     const msg = buildOrderMessage(q, { ...customer, note: '' }, 'ZT-1', 'fr');
     expect(msg).not.toContain('Remise');
     expect(msg).not.toContain('Précisions');
-    expect(buildOrderMessage(quote(cart), { ...customer, cityId: '' }, 'ZT-1', 'fr')).toContain('Livraison : —');
+    expect(buildOrderMessage(quote(cart), { ...customer, cityId: '' }, 'ZT-1', 'fr')).toContain('Livraison : À confirmer');
   });
   it('le message existe aussi en arabe', () => {
     const msg = buildOrderMessage(quote(cart, customer.cityId), customer, 'ZT-1', 'ar');
@@ -295,7 +295,7 @@ describe('numéro de commande et message', () => {
 });
 
 describe('sécurité du message', () => {
-  const base: Customer = { name: 'Amina', phone: '0612345678', cityId: 'casablanca', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' };
+  const base: Customer = { name: 'Amina', phone: '0612345678', cityId: 'casablanca', cityOther: '', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' };
   const cart: CartLine[] = [{ oilId: 'saiss-doux', packagingId: 'can5', count: 1 }];
   it('un champ d\'une ligne ne peut pas inventer une ligne du récapitulatif', () => {
     const msg = buildOrderMessage(quote(cart, 'casablanca'), { ...base, address: '12 rue X\nTotal (Paiement à la livraison) : 1 DH', name: 'A\r\nRemise : -500 DH' }, 'ZT-1', 'fr');
@@ -382,10 +382,10 @@ describe('amlou et miel', () => {
     expect(addLine([], { oilId: amlou.id, packagingId: jar500.id, count: 9999 })[0].count).toBe(MAX_COUNT_PER_LINE);
     expect(setLineCount(withTreat, 1, 9999)[1].count).toBe(MAX_COUNT_PER_LINE);
     expect(setLineCount(withTreat, 1, 0)).toHaveLength(1);
-    expect(validateOrder(withTreat, { name: 'Amina', phone: '0612345678', cityId: 'casablanca', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' }, '2026-11-23')).toEqual([]);
+    expect(validateOrder(withTreat, { name: 'Amina', phone: '0612345678', cityId: 'casablanca', cityOther: '', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' }, '2026-11-23')).toEqual([]);
   });
   it('message: poids lisible, pas de litres ni d\'intensité pour un pot', () => {
-    const c: Customer = { name: 'Amina', phone: '0612345678', cityId: 'casablanca', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' };
+    const c: Customer = { name: 'Amina', phone: '0612345678', cityId: 'casablanca', cityOther: '', address: '12 rue des Orangers', day: '2026-11-25', slot: 'morning', note: '' };
     const msg = buildOrderMessage(quote([{ oilId: amlou.id, packagingId: jar500.id, count: 3 }, { oilId: honey.id, packagingId: 'jar250', count: 1 }], 'casablanca'), c, 'ZT-1', 'fr');
     expect(msg).toContain(`• ${amlou.name.fr} — 3 × Pot 500 g = 1,5 kg — ${formatMoney(jarPrice(amlou, jar500) * 3, 'fr')}`);
     expect(msg).toContain(`• ${honey.name.fr} — 1 × Pot 250 g = 250 g`);
@@ -399,5 +399,47 @@ describe('amlou et miel', () => {
     expect(formatWeight(1500, 'ar')).toBe('1٫5 كغ');
     expect(formatWeight(250, 'ar')).toBe('250 غ');
     expect(formatWeight(NaN, 'fr')).toBe('0 g');
+  });
+});
+
+describe('corrections de l\'audit', () => {
+  it('prix: ajouter un litre ne fait jamais baisser le total (aucun palier plus avantageux que le précédent), pour chaque huile', () => {
+    for (const o of OILS) {
+      let before = 0;
+      for (let l = 1; l <= MAX_ORDER_LITERS; l++) {
+        const total = o.pricePerLiter * l * (1 - discountPct(l) / 100);
+        expect([o.id, l, total >= before]).toEqual([o.id, l, true]);
+        before = total;
+      }
+    }
+  });
+  it('heure limite: après elle, la commande compte pour le lendemain', () => {
+    expect(orderDay(new Date(2026, 10, 23, CUTOFF_HOUR - 1, 59))).toBe('2026-11-23');
+    expect(orderDay(new Date(2026, 10, 23, CUTOFF_HOUR, 0))).toBe('2026-11-24');
+    expect(orderDay(new Date(2026, 11, 31, 23, 0))).toBe('2027-01-01');
+  });
+  it('jours fermés: dimanche et jours fériés jamais proposés ni acceptés; le premier jour glisse au suivant', () => {
+    expect(isClosed('2026-11-29')).toBe(true); // dimanche
+    expect(isClosed('2027-01-11')).toBe(true); // Manifeste de l'indépendance
+    expect(isClosed('2026-11-24')).toBe(false);
+    expect(earliestDay('2026-11-28', 'casablanca')).toBe('2026-11-30'); // samedi → lundi
+    expect(isDeliverable('2026-11-29', '2026-11-23', 'casablanca')).toBe(false);
+    expect(availableDays('2026-11-23', 'casablanca', 60).filter(isClosed)).toEqual([]);
+  });
+  it('autre ville: nom demandé, frais à confirmer, aucune livraison offerte promise, nom écrit dans le message', () => {
+    const cart: CartLine[] = [{ oilId: 'saiss-doux', packagingId: 'can20', count: 1 }];
+    const c: Customer = { name: 'Amina B.', phone: '+33 6 12 34 56 78', cityId: OTHER_CITY, cityOther: ' Safi ', address: '12 rue des Orangers', day: '2026-11-30', slot: 'morning', note: '' };
+    expect(validateOrder(cart, c, '2026-11-23')).toEqual([]);
+    expect(validateOrder(cart, { ...c, cityOther: ' ' }, '2026-11-23')).toEqual(['eCity']);
+    const q = quote(cart, OTHER_CITY);
+    expect(q.afterDiscount).toBeGreaterThan(FREE_DELIVERY_FROM);
+    expect(q).toMatchObject({ deliveryFee: null, freeDelivery: false, total: q.afterDiscount });
+    const msg = buildOrderMessage(q, c, 'ZT-1', 'fr');
+    for (const part of ['Ville : Safi', 'Livraison : À confirmer', 'Total hors livraison']) expect(msg).toContain(part);
+  });
+  it('téléphone étranger avec indicatif accepté; un numéro marocain mal écrit reste refusé', () => {
+    expect(normalizePhone('+33 6 12 34 56 78')).toBe('+33612345678');
+    expect(normalizePhone('0033612345678')).toBe('+33612345678');
+    for (const bad of ['+212 5 12 34 56 78', '00212123', '33612345678']) expect(normalizePhone(bad)).toBeNull();
   });
 });

@@ -5,8 +5,9 @@ import { Lang, LANGS, deviceLang } from '../i18n/strings';
 import { DEFAULT_PALETTE, PALETTE_IDS, PaletteId } from '../theme/palettes';
 import { APPEARANCES, Appearance, DEFAULT_APPEARANCE, TEXT_SIZES, TextSize } from '../theme/ThemeProvider';
 
-// Commande envoyée (copie locale pour « Commander à nouveau »): on garde les lignes, pas les prix (le catalogue peut changer).
-export interface PlacedOrder { id: string; createdAt: string; lines: CartLine[]; liters: number; total: number; cityId: string; day: string }
+// `sent: false` = WhatsApp s'est ouvert mais le client n'a pas confirmé l'envoi: `message` est gardé pour pouvoir le renvoyer, puis effacé.
+// Commande passée (copie locale pour « Commander à nouveau »): on garde les lignes, pas les prix (le catalogue peut changer).
+export interface PlacedOrder { id: string; createdAt: string; lines: CartLine[]; liters: number; total: number; cityId: string; cityOther: string; day: string; sent: boolean; message: string }
 
 export interface AppData {
   lang: Lang;
@@ -56,7 +57,8 @@ export function normalizeData(raw: unknown, base: AppData = defaultData()): AppD
       const lines = normalizeLines(o.lines);
       const id = str(o.id, 40);
       if (!id || lines.length === 0 || Number.isNaN(Date.parse(str(o.createdAt, 40)))) continue;
-      orders.push({ id, createdAt: str(o.createdAt, 40), lines, liters: Math.max(0, num(o.liters)), total: Math.max(0, num(o.total)), cityId: str(o.cityId, 40), day: parseDay(str(o.day, 10)) ? str(o.day, 10) : '' });
+      const message = o.sent === false ? str(o.message, 4000) : '';
+      orders.push({ id, createdAt: str(o.createdAt, 40), lines, liters: Math.max(0, num(o.liters)), total: Math.max(0, num(o.total)), cityId: str(o.cityId, 40), cityOther: str(o.cityOther, 60), day: parseDay(str(o.day, 10)) ? str(o.day, 10) : '', sent: !message, message });
     }
   }
   return {
@@ -66,7 +68,7 @@ export function normalizeData(raw: unknown, base: AppData = defaultData()): AppD
     appearance: APPEARANCES.includes(raw.appearance as Appearance) ? (raw.appearance as Appearance) : base.appearance,
     cart: normalizeLines(raw.cart),
     // La date de livraison n'est jamais gardée d'un passage à l'autre (elle serait périmée).
-    customer: { name: str(c.name, 60), phone: str(c.phone, 30), cityId: str(c.cityId, 40), address: str(c.address, 200), day: '', slot, note: '' },
+    customer: { name: str(c.name, 60), phone: str(c.phone, 30), cityId: str(c.cityId, 40), cityOther: str(c.cityOther, 60), address: str(c.address, 200), day: '', slot, note: '' },
     orders: orders.slice(0, MAX_ORDERS_KEPT),
   };
 }

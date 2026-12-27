@@ -4,7 +4,8 @@ import { StringKey } from '../i18n/strings';
 import { getCity } from './delivery';
 
 // Remises selon le TOTAL de litres de la commande (pas par ligne): plus on commande, moins le litre coûte.
-export const VOLUME_TIERS: { liters: number; pct: number }[] = [{ liters: 10, pct: 5 }, { liters: 20, pct: 8 }, { liters: 50, pct: 12 }];
+export const VOLUME_TIERS: { liters: number; pct: number }[] = [{ liters: 10, pct: 5 }, { liters: 20, pct: 8 }, { liters: 50, pct: 9 }];
+// Un palier ne doit jamais rendre une quantité plus chère que la suivante (vérifié par domain.test.ts).
 // Livraison offerte au-delà de ce montant (après remise), en dirhams.
 export const FREE_DELIVERY_FROM = 800;
 export const MAX_ORDER_LITERS = 200; // au-delà, on invite à contacter le vendeur
@@ -22,7 +23,7 @@ export interface Quote {
   pct: number;
   discount: number;
   afterDiscount: number;
-  deliveryFee: number | null; // null tant que la ville n'est pas choisie
+  deliveryFee: number | null; // null: ville pas encore choisie, ou frais à confirmer par le vendeur (« Autre ville »)
   freeDelivery: boolean;
   total: number; // à payer à la livraison
   remainingForFree: number; // dirhams qui manquent pour la livraison offerte (0 si déjà offerte)
@@ -46,9 +47,9 @@ export function quote(cart: CartLine[], cityId?: string | null): Quote {
   const discount = Math.round((oilSubtotal * pct) / 100);
   const afterDiscount = subtotal - discount;
   const city = cityId ? getCity(cityId) : undefined;
-  const freeDelivery = lines.length > 0 && afterDiscount >= FREE_DELIVERY_FROM;
+  const freeDelivery = lines.length > 0 && afterDiscount >= FREE_DELIVERY_FROM && city?.fee !== null; // « Autre ville »: rien n'est promis
   const deliveryFee = city ? (freeDelivery ? 0 : city.fee) : null;
   const total = afterDiscount + (deliveryFee ?? 0);
-  const remainingForFree = freeDelivery || lines.length === 0 ? 0 : FREE_DELIVERY_FROM - afterDiscount;
+  const remainingForFree = freeDelivery || lines.length === 0 || city?.fee === null ? 0 : FREE_DELIVERY_FROM - afterDiscount;
   return { lines, liters, grams, subtotal, pct, discount, afterDiscount, deliveryFee, freeDelivery, total, remainingForFree };
 }

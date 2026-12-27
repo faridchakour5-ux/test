@@ -13,6 +13,7 @@ import { INTENSITY_DESC, PACKAGINGS, USE_LABEL, getOil, getPackaging } from '../
 import { formatMoney } from '../domain/money';
 import { CartLine, MAX_COUNT_PER_LINE } from '../domain/order';
 import { MAX_ORDER_LITERS, nextTier } from '../domain/pricing';
+import { formatDecimal } from '../domain/weight';
 import { useLang } from '../i18n/LangContext';
 import { rowDirection } from '../i18n/layout';
 import { pick } from '../i18n/strings';
@@ -24,7 +25,7 @@ export function OilScreen({ oilId, cartLiters, onBack, onAdd }: Props) {
   const { colors } = useTheme();
   const { lang, t, tf } = useLang();
   const oil = getOil(oilId);
-  const [packagingId, setPackagingId] = useState('can5');
+  const [packagingId, setPackagingId] = useState(PACKAGINGS[0].id);
   const [count, setCount] = useState(1);
   if (!oil) return <Screen onBack={onBack}><ZText>{t('chooseOil')}</ZText></Screen>;
 
@@ -61,7 +62,7 @@ export function OilScreen({ oilId, cartLiters, onBack, onAdd }: Props) {
       </View>
 
       <View style={{ flexDirection: rowDirection(lang), gap: 16 }}>
-        {fact(t('acidityLabel'), `${String(oil.acidity).replace('.', lang === 'ar' ? '٫' : ',')} %`)}
+        {fact(t('acidityLabel'), `${formatDecimal(oil.acidity, lang)} %`)}
         {fact(t('harvestLabel'), String(oil.harvest))}
         {fact(t('varietyLabel'), pick(oil.variety, lang))}
       </View>

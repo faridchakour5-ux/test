@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
+import { Platform } from 'react-native';
 import { Lang, StringKey, t as translate, tf as translateVars } from './strings';
 
 interface LangValue {
@@ -12,6 +13,8 @@ const LangContext = createContext<LangValue>(make('fr'));
 
 export function LangProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   const value = useMemo(() => make(lang), [lang]);
+  // Site: la langue de la page suit le choix (lecteurs d'écran, traduction automatique du navigateur).
+  useEffect(() => { if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = lang; }, [lang]);
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
 }
 

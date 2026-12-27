@@ -3,6 +3,8 @@
 import { Lang } from '../i18n/strings';
 
 export const SHOP_NAME = 'Zitoun';
+// ⚠️ À REMPLIR: qui vend (nom ou société, ville). Affiché dans Réglages; vide = rien n'est affiché.
+export const SELLER_NAME = '';
 // Langue du message envoyé au vendeur (indépendante de la langue de l'écran du client).
 export const SELLER_LANG: Lang = 'fr';
 

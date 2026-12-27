@@ -14,7 +14,3 @@ export async function loadData(): Promise<AppData> {
 export async function saveData(data: AppData): Promise<void> {
   try { await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* l'application continue sans sauvegarde */ }
 }
-
-export async function clearData(): Promise<void> {
-  try { await AsyncStorage.removeItem(STORAGE_KEY); } catch { /* ignoré */ }
-}

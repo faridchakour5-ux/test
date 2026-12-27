@@ -19,7 +19,7 @@ export function CategoryScreen({ kind, onBack, onPickOil, onPickTreat }: Props) 
   const height = useCardHeight(210);
   const cat = CATEGORIES.find((c) => c.kind === kind) ?? CATEGORIES[0];
   const items = kind === 'oil'
-    ? oilsByIntensity(OILS).map((o) => ({ id: o.id, testID: `oil-${o.id}`, title: pick(o.name, lang), sub: `${t(INTENSITY_LABEL[o.intensity])} · ${tf('perLiter', { price: formatMoney(o.pricePerLiter, lang) })}`, onPress: () => onPickOil(o.id) }))
+    ? oilsByIntensity(OILS).map((o) => ({ id: o.id, testID: `oil-${o.id}`, title: pick(o.name, lang), sub: `${t(INTENSITY_LABEL[o.intensity])} · ${tf('fromPerLiter', { price: formatMoney(o.pricePerLiter, lang) })}`, onPress: () => onPickOil(o.id) }))
     : TREATS.filter((x) => x.kind === kind).map((x) => ({ id: x.id, testID: `treat-${x.id}`, title: pick(x.name, lang), sub: `${pick(x.region, lang)} · ${tf('perKg', { price: formatMoney(x.pricePerKg, lang) })}`, onPress: () => onPickTreat(x.id) }));
   return (
     <Screen testID={`category-${kind}`} onBack={onBack} wide>

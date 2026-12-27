@@ -12,7 +12,7 @@ jest.mock('../components/StarScene', () => ({ starSceneSupported: () => true, St
 const onOrder = jest.fn();
 const onNight = jest.fn();
 const show = (lang: 'fr' | 'ar' | 'en' = 'fr', cartItems = 0) => render(
-  <LangProvider lang={lang}><HomeScreen cartLiters={0} cartItems={cartItems} onOrder={onOrder} onResume={() => {}} onOrders={() => {}} onSettings={() => {}} onLang={() => {}} onNight={onNight} /></LangProvider>,
+  <LangProvider lang={lang}><HomeScreen unsent={false} cartLiters={0} cartItems={cartItems} onOrder={onOrder} onResume={() => {}} onOrders={() => {}} onSettings={() => {}} onLang={() => {}} onNight={onNight} /></LangProvider>,
 );
 const lastScene = () => mockScene.mock.calls[mockScene.mock.calls.length - 1][0];
 beforeEach(() => { mockScene.mockClear(); onOrder.mockClear(); });
@@ -49,7 +49,7 @@ describe('accueil animé (jour et nuit)', () => {
     await fireEvent.press(screen.getByLabelText(t('fr', 'toNight')));
     expect(onNight).toHaveBeenLastCalledWith(true);
     await cleanup();
-    await render(<ThemeProvider appearance="dark"><HomeScreen cartLiters={0} cartItems={0} onOrder={onOrder} onResume={() => {}} onOrders={() => {}} onSettings={() => {}} onLang={() => {}} onNight={onNight} /></ThemeProvider>);
+    await render(<ThemeProvider appearance="dark"><HomeScreen unsent={false} cartLiters={0} cartItems={0} onOrder={onOrder} onResume={() => {}} onOrders={() => {}} onSettings={() => {}} onLang={() => {}} onNight={onNight} /></ThemeProvider>);
     expect(lastScene().day).toBe(false);
     await fireEvent.press(screen.getByTestId('toggle-night'));
     expect(onNight).toHaveBeenLastCalledWith(false);

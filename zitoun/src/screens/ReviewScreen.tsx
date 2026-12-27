@@ -3,10 +3,10 @@ import { View } from 'react-native';
 import { Button } from '../components/Button';
 import { Screen, Divider } from '../components/Screen';
 import { ZText } from '../components/ZText';
-import { getCity, formatDay } from '../domain/delivery';
+import { formatDay } from '../domain/delivery';
 import { formatMoney } from '../domain/money';
-import { CartLine, Customer } from '../domain/order';
-import { formatLocalPhone, normalizeMoroccanPhone } from '../domain/phone';
+import { CartLine, Customer, cityLabel } from '../domain/order';
+import { formatLocalPhone, normalizePhone } from '../domain/phone';
 import { quote } from '../domain/pricing';
 import { formatWeight } from '../domain/weight';
 import { useLang } from '../i18n/LangContext';
@@ -21,8 +21,7 @@ export function ReviewScreen({ cart, customer, error, sending, onBack, onSend }:
   const { lang, t, tf } = useLang();
   const q = quote(cart, customer.cityId);
   const money = (n: number) => formatMoney(n, lang);
-  const phone = normalizeMoroccanPhone(customer.phone);
-  const city = getCity(customer.cityId);
+  const phone = normalizePhone(customer.phone);
   const slot = customer.slot ? t(({ morning: 'slotMorning', afternoon: 'slotAfternoon', evening: 'slotEvening' } as const)[customer.slot]) : '';
   const info = (label: string, value: string) => (<View style={{ gap: 2 }}><ZText variant="label">{label}</ZText><ZText>{value}</ZText></View>);
 
@@ -49,15 +48,15 @@ export function ReviewScreen({ cart, customer, error, sending, onBack, onSend }:
       <View style={{ gap: 10 }}>
         <TotalRow label={t('subtotal')} value={money(q.subtotal)} />
         {q.pct > 0 ? <TotalRow label={tf('volumeDiscount', { pct: q.pct })} value={`−${money(q.discount)}`} /> : null}
-        <TotalRow label={t('deliveryFee')} value={q.deliveryFee === 0 ? t('freeLabel') : q.deliveryFee === null ? '—' : money(q.deliveryFee)} />
-        <TotalRow strong label={t('total')} value={money(q.total)} />
+        <TotalRow label={t('deliveryFee')} value={q.deliveryFee === 0 ? t('freeLabel') : q.deliveryFee === null ? t('feeToConfirm') : money(q.deliveryFee)} />
+        <TotalRow strong label={t(q.deliveryFee === null ? 'totalNoDelivery' : 'total')} value={money(q.total)} />
         <ZText variant="small">{t('payOnDelivery')}</ZText>
       </View>
       <Divider />
       <View style={{ gap: 14 }}>
         {info(t('name'), customer.name.trim())}
         {info(t('phone'), phone ? formatLocalPhone(phone) : customer.phone)}
-        {info(t('address'), `${customer.address.trim()}${city ? `, ${pick(city.name, lang)}` : ''}`)}
+        {info(t('address'), `${customer.address.trim()}, ${cityLabel(customer, lang)}`)}
         {info(t('whenQ'), `${formatDay(customer.day, lang).full}${slot ? ` · ${slot}` : ''}`)}
         {customer.note.trim() ? info(t('note'), customer.note.trim()) : null}
       </View>

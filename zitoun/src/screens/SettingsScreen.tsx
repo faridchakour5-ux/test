@@ -1,5 +1,8 @@
-import React from 'react';
-import { I18nManager, Pressable, View } from 'react-native';
+import React, { useState } from 'react';
+import { I18nManager, Platform, Pressable, View } from 'react-native';
+import { Button } from '../components/Button';
+import { SellerContact } from '../components/SellerContact';
+import { SELLER_NAME } from '../config/shop';
 import { Chip } from '../components/Chip';
 import { Screen } from '../components/Screen';
 import { ZText } from '../components/ZText';
@@ -11,15 +14,16 @@ import { APPEARANCES, Appearance, TEXT_SIZES, TextSize, useTheme } from '../them
 
 interface Props {
   palette: PaletteId; textSize: TextSize; appearance: Appearance;
-  onBack: () => void; onLang: (l: Lang) => void; onPalette: (p: PaletteId) => void; onTextSize: (s: TextSize) => void; onAppearance: (a: Appearance) => void;
+  onBack: () => void; onLang: (l: Lang) => void; onPalette: (p: PaletteId) => void; onTextSize: (s: TextSize) => void; onAppearance: (a: Appearance) => void; onErase: () => void;
 }
 
 const SIZE_LABEL = { normal: 'sizeNormal', large: 'sizeLarge', xlarge: 'sizeXLarge' } as const;
 const APPEARANCE_LABEL = { light: 'bgLight', dark: 'bgDark', system: 'bgSystem' } as const;
 
-export function SettingsScreen({ palette, textSize, appearance, onBack, onLang, onPalette, onTextSize, onAppearance }: Props) {
+export function SettingsScreen({ palette, textSize, appearance, onBack, onLang, onPalette, onTextSize, onAppearance, onErase }: Props) {
   const { colors, isDark, radius } = useTheme();
-  const { lang, t } = useLang();
+  const { lang, t, tf } = useLang();
+  const [erase, setErase] = useState<'no' | 'ask' | 'done'>('no');
   const row = { flexDirection: rowDirection(lang), flexWrap: 'wrap', gap: 8 } as const;
   return (
     <Screen testID="settings" onBack={onBack}>
@@ -28,7 +32,8 @@ export function SettingsScreen({ palette, textSize, appearance, onBack, onLang, 
       <View style={{ gap: 12 }}>
         <ZText variant="label">{t('langTitle')}</ZText>
         <View style={row}>{LANGS.map((l) => <Chip key={l} testID={`lang-${l}`} label={LANG_NAMES[l]} selected={l === lang} onPress={() => onLang(l)} />)}</View>
-        {isRtl(lang) !== Boolean(I18nManager.isRTL) ? <ZText variant="small" accessibilityLiveRegion="polite">{t('restartRtl')}</ZText> : null}
+        {/* le site n'en a pas besoin: il s'adapte tout de suite */}
+        {Platform.OS !== 'web' && isRtl(lang) !== Boolean(I18nManager.isRTL) ? <ZText variant="small" accessibilityLiveRegion="polite">{t('restartRtl')}</ZText> : null}
       </View>
 
       <View style={{ gap: 12 }}>
@@ -73,8 +78,22 @@ export function SettingsScreen({ palette, textSize, appearance, onBack, onLang, 
       </View>
 
       <View style={{ gap: 6 }}>
+        <ZText variant="label">{t('termsTitle')}</ZText>
+        {SELLER_NAME ? <ZText variant="small">{tf('soldBy', { name: SELLER_NAME })}</ZText> : null}
+        <ZText variant="small">{t('termsBody')}</ZText>
+        <SellerContact />
+      </View>
+
+      <View style={{ gap: 10 }}>
         <ZText variant="label">{t('privacyTitle')}</ZText>
         <ZText variant="small">{t('privacyBody')}</ZText>
+        {erase === 'no' ? <Button testID="erase" variant="secondary" label={t('erase')} onPress={() => setErase('ask')} /> : null}
+        {erase === 'ask' ? <>
+          <ZText accessibilityLiveRegion="polite">{t('eraseAsk')}</ZText>
+          <Button testID="erase-yes" label={t('eraseYes')} onPress={() => { onErase(); setErase('done'); }} />
+          <Button testID="erase-no" variant="text" label={t('cancel')} onPress={() => setErase('no')} />
+        </> : null}
+        {erase === 'done' ? <ZText testID="erased" accessibilityLiveRegion="polite">{t('erased')}</ZText> : null}
       </View>
     </Screen>
   );

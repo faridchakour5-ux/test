@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { I18nManager } from 'react-native';
-import { CartLine, Customer, addLine, removeLine, setLineCount } from '../domain/order';
+import { AppState, I18nManager } from 'react-native';
+import { CartLine, Customer, EMPTY_CUSTOMER, addLine, removeLine, setLineCount } from '../domain/order';
 import { isRtl, Lang } from '../i18n/strings';
 import { PaletteId } from '../theme/palettes';
 import { TextSize, Appearance } from '../theme/ThemeProvider';
@@ -39,6 +39,14 @@ export function useAppData() {
     return () => clearTimeout(timer);
   }, [data]);
 
+  // WhatsApp passe devant, ou l'application est fermée: on enregistre tout de suite (le minuteur ci-dessus pourrait ne jamais finir).
+  const latest = useRef(data);
+  useEffect(() => { latest.current = data; });
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { if (s !== 'active' && loaded.current) void saveData(latest.current); });
+    return () => sub?.remove();
+  }, []);
+
   const patch = useCallback((p: Partial<AppData> | ((d: AppData) => Partial<AppData>)) => {
     setData((d) => ({ ...d, ...(typeof p === 'function' ? p(d) : p) }));
   }, []);
@@ -53,9 +61,11 @@ export function useAppData() {
     addToCart: useCallback((line: CartLine) => patch((d) => ({ cart: addLine(d.cart, line) })), [patch]),
     setLineCount: useCallback((index: number, count: number) => patch((d) => ({ cart: setLineCount(d.cart, index, count) })), [patch]),
     removeLine: useCallback((index: number) => patch((d) => ({ cart: removeLine(d.cart, index) })), [patch]),
-    clearCart: useCallback(() => patch({ cart: [] }), [patch]),
     setCustomer: useCallback((customer: Customer) => patch({ customer }), [patch]),
     placeOrder: useCallback((order: PlacedOrder) => patch((d) => ({ orders: [order, ...d.orders].slice(0, MAX_ORDERS_KEPT), cart: [] })), [patch]),
+    markSent: useCallback((id: string) => patch((d) => ({ orders: d.orders.map((o) => (o.id === id ? { ...o, sent: true, message: '' } : o)) })), [patch]),
+    // « Effacer mes données »: tout ce qui concerne la personne; la langue et l'apparence restent.
+    eraseAll: useCallback(() => patch({ cart: [], customer: { ...EMPTY_CUSTOMER }, orders: [] }), [patch]),
     // « Commander à nouveau »: les lignes de l'ancienne commande sont ajoutées au panier actuel.
     reorder: useCallback((lines: CartLine[]) => patch((d) => ({ cart: lines.reduce((cart, l) => addLine(cart, l), d.cart) })), [patch]),
   };

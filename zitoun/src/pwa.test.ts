@@ -61,4 +61,15 @@ describe('application web installable (PWA)', () => {
     expect(sw).toMatch(/res\.ok/);
     expect(sw).not.toMatch(/analytics|track|beacon|postMessage|XMLHttpRequest/i);
   });
+  it('partage du lien: langue, titre et image complets; l\'image existe, 1200×630 et moins de 300 Ko (limite de WhatsApp)', () => {
+    const html = read('index.html');
+    expect(html).toContain('<html lang="fr">');
+    const image = /property="og:image" content="(https:\/\/[^"]+)"/.exec(html)?.[1] ?? '';
+    const b = fs.readFileSync(path.join(PUBLIC, path.basename(image)));
+    expect(b.length).toBeLessThan(300_000);
+    let i = 2;
+    while (b[i + 1] !== 0xc0 && b[i + 1] !== 0xc2) i += 2 + b.readUInt16BE(i + 2);
+    expect({ w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) }).toEqual({ w: 1200, h: 630 });
+    for (const p of ['og:title', 'og:description', 'og:url']) expect(html).toContain(`property="${p}"`);
+  });
 });

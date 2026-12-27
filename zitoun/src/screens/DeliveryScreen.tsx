@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { LayoutChangeEvent, ScrollView, View } from 'react-native';
 import { Button } from '../components/Button';
 import { Chip } from '../components/Chip';
 import { Field } from '../components/Field';
+import { SellerContact } from '../components/SellerContact';
 import { Screen } from '../components/Screen';
 import { ZText } from '../components/ZText';
-import { CITIES, SLOTS, availableDays, earliestDay, formatDay } from '../domain/delivery';
+import { CITIES, OTHER_CITY, SLOTS, availableDays, earliestDay, formatDay } from '../domain/delivery';
 import { CartLine, Customer, OrderError, validateOrder } from '../domain/order';
 import { useLang } from '../i18n/LangContext';
 import { useTheme } from '../theme/ThemeProvider';
@@ -32,25 +33,38 @@ export function DeliveryScreen({ customer, cart, today, onChange, onBack, onNext
     const stillOk = customer.day && customer.day >= earliestDay(today, cityId);
     set({ cityId, day: stillOk ? customer.day : '' });
   };
-  const next = () => { setTried(true); if (errors.filter((e) => e !== 'eEmpty' && e !== 'eTooMany').length === 0) onNext(); };
+  // Champ oublié: la page remonte jusqu'à lui (le bouton est en bas, l'erreur pouvait rester hors de l'écran).
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const tops = useRef<Partial<Record<OrderError, number>>>({});
+  const place = (k: OrderError, e: LayoutChangeEvent) => { tops.current[k] = e.nativeEvent.layout.y; };
+  const next = () => {
+    setTried(true);
+    const first = errors.find((e) => e !== 'eEmpty' && e !== 'eTooMany');
+    if (!first) { onNext(); return; }
+    scroll.current?.scrollTo({ y: Math.max(0, (tops.current[first] ?? 0) - 16), animated: true });
+  };
 
   return (
-    <Screen testID="delivery" keyboard onBack={onBack} footer={<Button testID="delivery-next" label={t('next')} onPress={next} />}>
+    <Screen testID="delivery" keyboard scrollRef={scroll} onBack={onBack} footer={<Button testID="delivery-next" label={t('next')} onPress={next} />}>
       <ZText variant="title">{t('delivery')}</ZText>
-      <Field testID="field-name" label={t('name')} value={customer.name} onChangeText={(name) => set({ name })} autoComplete="name" textContentType="name" maxLength={60} error={err('eName')} />
-      <Field testID="field-phone" label={t('phone')} value={customer.phone} onChangeText={(phone) => set({ phone })} placeholder={t('phoneHint')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={30} error={err('ePhone')} />
+      <View onLayout={(e) => place('eName', e)}><Field testID="field-name" label={t('name')} value={customer.name} onChangeText={(name) => set({ name })} autoComplete="name" textContentType="name" maxLength={60} error={err('eName')} /></View>
+      <View onLayout={(e) => place('ePhone', e)}><Field testID="field-phone" label={t('phone')} value={customer.phone} onChangeText={(phone) => set({ phone })} placeholder={t('phoneHint')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={30} error={err('ePhone')} /></View>
 
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 10 }} onLayout={(e) => place('eCity', e)}>
         <ZText variant="label">{t('city')}</ZText>
         <View style={row}>
           {CITIES.map((c) => <Chip key={c.id} testID={`city-${c.id}`} label={pick(c.name, lang)} selected={customer.cityId === c.id} onPress={() => pickCity(c.id)} />)}
         </View>
+        {customer.cityId === OTHER_CITY ? <>
+          <Field testID="field-city" label={t('otherCity')} value={customer.cityOther} onChangeText={(cityOther) => set({ cityOther })} maxLength={60} />
+          <ZText variant="small">{t('feeOther')}</ZText>
+        </> : null}
         {err('eCity') ? <ZText variant="small" color={colors.danger}>{err('eCity')}</ZText> : null}
       </View>
 
-      <Field testID="field-address" label={t('address')} value={customer.address} onChangeText={(address) => set({ address })} placeholder={t('addressHint')} autoComplete="street-address" textContentType="fullStreetAddress" maxLength={200} multiline error={err('eAddress')} />
+      <View onLayout={(e) => place('eAddress', e)}><Field testID="field-address" label={t('address')} value={customer.address} onChangeText={(address) => set({ address })} placeholder={t('addressHint')} autoComplete="street-address" textContentType="fullStreetAddress" maxLength={200} multiline error={err('eAddress')} /></View>
 
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 10 }} onLayout={(e) => place('eDate', e)}>
         <ZText variant="label">{t('whenQ')}</ZText>
         <ZText variant="small">{tf('earliest', { date: formatDay(days[0] ?? earliestDay(today, customer.cityId), lang).full })}</ZText>
         <View style={row}>
@@ -59,14 +73,20 @@ export function DeliveryScreen({ customer, cart, today, onChange, onBack, onNext
             return <Chip key={d} testID={`day-${d}`} style={{ width: '31.5%' }} label={f.dayOfMonth} sublabel={`${f.weekday} ${f.month}`} selected={customer.day === d} onPress={() => set({ day: d })} />;
           })}
         </View>
+        {err('eDate') ? <ZText variant="small" color={colors.danger}>{err('eDate')}</ZText> : null}
         {!more ? <Button testID="more-dates" variant="text" label={t('moreDates')} onPress={() => setMore(true)} /> : null}
+      </View>
+
+      <View style={{ gap: 10 }} onLayout={(e) => place('eSlot', e)}>
+        <ZText variant="label">{t('slot')}</ZText>
         <View style={row}>
           {SLOTS.map((s) => <Chip key={s} testID={`slot-${s}`} label={t(SLOT_LABEL[s])} selected={customer.slot === s} onPress={() => set({ slot: s })} />)}
         </View>
-        {err('eDate') ? <ZText variant="small" color={colors.danger}>{err('eDate')}</ZText> : null}
+        {err('eSlot') ? <ZText variant="small" color={colors.danger}>{err('eSlot')}</ZText> : null}
       </View>
 
       <Field testID="field-note" label={t('note')} optional value={customer.note} onChangeText={(note) => set({ note })} maxLength={300} multiline />
+      <SellerContact />
     </Screen>
   );
 }

@@ -3,6 +3,7 @@ import { PhotoCard } from '../components/PhotoCard';
 import { CATEGORY_PHOTOS } from '../components/photos';
 import { Screen } from '../components/Screen';
 import { Grid, useCardHeight } from '../components/layout';
+import { SellerContact } from '../components/SellerContact';
 import { ZText } from '../components/ZText';
 import { ProductKind } from '../domain/catalog';
 import { useLang } from '../i18n/LangContext';
@@ -26,6 +27,7 @@ export function OilsScreen({ onBack, onCategory }: { onBack: () => void; onCateg
           <PhotoCard key={c.kind} testID={`cat-${c.kind}`} photo={CATEGORY_PHOTOS[c.kind]} title={t(c.title)} subtitle={t(c.sub)} height={height} onPress={() => onCategory(c.kind)} />
         ))}
       </Grid>
+      <SellerContact />
     </Screen>
   );
 }

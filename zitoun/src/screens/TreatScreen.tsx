@@ -40,6 +40,7 @@ export function TreatScreen({ treatId, onBack, onAdd }: Props) {
         <ZText variant="display">{pick(treat.name, lang)}</ZText>
         <ZText>{pick(treat.blurb, lang)}</ZText>
         <ZText variant="small">{pick(treat.region, lang)}</ZText>
+        {treat.kind === 'honey' ? <ZText variant="small">{t('honeyWarning')}</ZText> : null}
       </View>
       <Divider />
       <View style={{ gap: 14 }}>

@@ -28,12 +28,12 @@ const hex = (cx, cy, r) => `M${[0, 1, 2, 3, 4, 5].map((i) => `${cx + r * Math.co
 const scenes = {
   oil: `
   <radialGradient id="bgO" cx="0.55" cy="0.35" r="0.85"><stop offset="0" stop-color="#5b5a30"/><stop offset="0.6" stop-color="#2c2c14"/><stop offset="1" stop-color="#121208"/></radialGradient>
-  <linearGradient id="oilG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e6a0e"/><stop offset="0.35" stop-color="#c9b52a"/><stop offset="0.55" stop-color="#e6d25a"/><stop offset="1" stop-color="#5f5c0b"/></linearGradient>
+  <linearGradient id="oilG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f3d0b"/><stop offset="0.35" stop-color="#6f8a20"/><stop offset="0.55" stop-color="#93ab3c"/><stop offset="1" stop-color="#2a370a"/></linearGradient>
   <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.2" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient>
   ||<rect width="${W}" height="${H}" fill="url(#bgO)"/>
   ${bokeh([[180, 160, 70, 0.35], [980, 120, 90, 0.25], [1080, 330, 50, 0.3], [330, 330, 40, 0.25]], '#e9d58a')}
   ${table(640)}
-  <ellipse cx="660" cy="760" rx="200" ry="34" fill="#000" opacity="0.55" filter="url(#shadow)"/>
+  <g transform="translate(290 0)"><ellipse cx="660" cy="760" rx="200" ry="34" fill="#000" opacity="0.55" filter="url(#shadow)"/>
   <g>
     <path d="M610 170 L710 170 L710 300 C 710 340, 800 360, 800 430 L800 720 C 800 750, 780 765, 760 765 L560 765 C 540 765, 520 750, 520 720 L520 430 C 520 360, 610 340, 610 300 Z" fill="url(#oilG)" opacity="0.96"/>
     <path d="M610 170 L710 170 L710 300 C 710 340, 800 360, 800 430 L800 720 C 800 750, 780 765, 760 765 L560 765 C 540 765, 520 750, 520 720 L520 430 C 520 360, 610 340, 610 300 Z" fill="url(#glass)"/>
@@ -42,10 +42,10 @@ const scenes = {
     <text x="660" y="585" font-family="Georgia, serif" font-size="20" letter-spacing="4" text-anchor="middle" fill="#7a6a2a">HUILE D'OLIVE</text>
     <rect x="600" y="120" width="120" height="62" rx="12" fill="#c49a5a"/><rect x="600" y="120" width="120" height="14" rx="7" fill="#e0bf86"/>
     <rect x="560" y="360" width="14" height="380" rx="7" fill="#fff" opacity="0.28" filter="url(#blur3)"/>
-  </g>
+  </g></g>
   <ellipse cx="300" cy="745" rx="150" ry="38" fill="#000" opacity="0.5" filter="url(#shadow)"/>
-  <ellipse cx="300" cy="720" rx="150" ry="40" fill="#efe4c8"/><ellipse cx="300" cy="714" rx="120" ry="28" fill="#c2ad2c"/><ellipse cx="270" cy="708" rx="40" ry="8" fill="#fff" opacity="0.35" filter="url(#blur3)"/>
-  ${olive(950, 730, 34, 24, -10)}${olive(1010, 760, 32, 23, 25)}${olive(900, 775, 30, 22, 10, true)}${olive(1060, 715, 28, 20, -30, true)}
+  <ellipse cx="300" cy="720" rx="150" ry="40" fill="#efe4c8"/><ellipse cx="300" cy="714" rx="120" ry="28" fill="#738a24"/><ellipse cx="270" cy="708" rx="40" ry="8" fill="#fff" opacity="0.35" filter="url(#blur3)"/>
+  <g transform="translate(-350 0)">${olive(950, 730, 34, 24, -10)}${olive(1010, 760, 32, 23, 25)}${olive(900, 775, 30, 22, 10, true)}${olive(1060, 715, 28, 20, -30, true)}</g>
   <path d="M80 640 C 220 560, 360 520, 470 500" stroke="#5a4628" stroke-width="7" fill="none"/>
   ${leaf(150, 600, 140, -40)}${leaf(210, 575, 150, 20)}${leaf(290, 545, 140, -55)}${leaf(360, 525, 150, 10)}${leaf(420, 507, 120, -35)}
   ${olive(250, 600, 20, 15, 20)}${olive(380, 556, 18, 14, -20)}
@@ -77,19 +77,19 @@ const scenes = {
   ||<rect width="${W}" height="${H}" fill="url(#bgH)"/>
   ${bokeh([[220, 140, 90, 0.3], [1020, 180, 80, 0.3], [700, 90, 50, 0.25]], '#ffd47a')}
   ${table(640)}
-  <ellipse cx="560" cy="780" rx="230" ry="36" fill="#000" opacity="0.6" filter="url(#shadow)"/>
+  <g transform="translate(340 0)"><ellipse cx="560" cy="780" rx="230" ry="36" fill="#000" opacity="0.6" filter="url(#shadow)"/>
   <path d="M380 330 L740 330 C 760 330, 770 345, 770 365 L770 730 C 770 760, 750 775, 720 775 L400 775 C 370 775, 350 760, 350 730 L350 365 C 350 345, 360 330, 380 330 Z" fill="url(#honeyG)"/>
   <path d="M380 330 L740 330 C 760 330, 770 345, 770 365 L770 730 C 770 760, 750 775, 720 775 L400 775 C 370 775, 350 760, 350 730 L350 365 C 350 345, 360 330, 380 330 Z" fill="url(#glassH)"/>
   <rect x="370" y="250" width="380" height="95" rx="14" fill="#efe3c6"/><path d="M370 300 L750 300" stroke="#b5532c" stroke-width="10"/><path d="M370 318 L750 318" stroke="#2f6b6a" stroke-width="6"/>
   <rect x="420" y="470" width="280" height="150" rx="8" fill="#f6efdc" opacity="0.93"/>
   <text x="560" y="535" font-family="Georgia, serif" font-size="40" text-anchor="middle" fill="#6a3d08">ZITOUN</text>
   <text x="560" y="578" font-family="Georgia, serif" font-size="22" letter-spacing="5" text-anchor="middle" fill="#9a6a1a">MIEL</text>
-  <rect x="385" y="380" width="16" height="360" rx="8" fill="#fff" opacity="0.3" filter="url(#blur3)"/>
-  <g transform="rotate(28 900 520)"><rect x="880" y="300" width="22" height="300" rx="11" fill="#a87a48"/>
+  <rect x="385" y="380" width="16" height="360" rx="8" fill="#fff" opacity="0.3" filter="url(#blur3)"/></g>
+  <g transform="translate(-400 0)"><g transform="rotate(28 900 520)"><rect x="880" y="300" width="22" height="300" rx="11" fill="#a87a48"/>
     ${[0, 1, 2, 3].map((i) => `<ellipse cx="891" cy="${610 + i * 22}" rx="${34 - i * 3}" ry="12" fill="#a87a48"/>`).join('')}
     <ellipse cx="891" cy="650" rx="36" ry="52" fill="#e3a21e" opacity="0.55"/></g>
   <path d="M820 740 C 815 770, 830 790, 822 812" stroke="#f0b02a" stroke-width="12" stroke-linecap="round" fill="none"/>
-  <ellipse cx="825" cy="818" rx="40" ry="10" fill="#e3a21e"/>
+  <ellipse cx="825" cy="818" rx="40" ry="10" fill="#e3a21e"/></g>
   <g>${[[150, 740], [210, 705], [210, 775], [270, 740], [270, 810], [150, 810], [90, 775], [330, 775]].map(([x, y]) => `<path d="${hex(x, y, 38)}" fill="url(#comb)" stroke="#8a4a06" stroke-width="5"/>`).join('')}</g>
   `,
 };

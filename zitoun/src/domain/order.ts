@@ -1,9 +1,9 @@
 import { Lang, pick, t, tf } from '../i18n/strings';
 import { SHOP_NAME } from '../config/shop';
 import { INTENSITY_LABEL, resolveLine } from './catalog';
-import { SLOTS, Slot, formatDay, getCity, isDeliverable } from './delivery';
+import { OTHER_CITY, SLOTS, Slot, formatDay, getCity, isDeliverable } from './delivery';
 import { formatMoney } from './money';
-import { formatLocalPhone, normalizeMoroccanPhone } from './phone';
+import { formatLocalPhone, normalizePhone } from './phone';
 import { MAX_ORDER_LITERS, Quote, quote } from './pricing';
 import { formatWeight } from './weight';
 
@@ -47,10 +47,16 @@ export function setLineCount(cart: CartLine[], index: number, count: number): Ca
 
 export const removeLine = (cart: CartLine[], index: number): CartLine[] => cart.filter((_, i) => i !== index);
 
-export interface Customer { name: string; phone: string; cityId: string; address: string; day: string; slot: Slot | ''; note: string }
-export const EMPTY_CUSTOMER: Customer = { name: '', phone: '', cityId: '', address: '', day: '', slot: '', note: '' };
+export interface Customer { name: string; phone: string; cityId: string; cityOther: string; address: string; day: string; slot: Slot | ''; note: string }
+export const EMPTY_CUSTOMER: Customer = { name: '', phone: '', cityId: '', cityOther: '', address: '', day: '', slot: '', note: '' };
 
-export type OrderError = 'eEmpty' | 'eTooMany' | 'eName' | 'ePhone' | 'eCity' | 'eAddress' | 'eDate';
+export type OrderError = 'eEmpty' | 'eTooMany' | 'eName' | 'ePhone' | 'eCity' | 'eAddress' | 'eDate' | 'eSlot';
+
+// Nom de la ville à afficher: celle de la liste, ou celle que le client a écrite (« Autre ville »).
+export function cityLabel(c: Pick<Customer, 'cityId' | 'cityOther'>, lang: Lang): string {
+  const city = getCity(c.cityId);
+  return (c.cityId === OTHER_CITY && cleanText(c.cityOther)) || (city ? pick(city.name, lang) : c.cityId);
+}
 
 // Vérifie la commande; renvoie les erreurs dans l'ordre d'affichage (liste vide = commande valide).
 export function validateOrder(cart: CartLine[], c: Customer, today: string): OrderError[] {
@@ -60,11 +66,12 @@ export function validateOrder(cart: CartLine[], c: Customer, today: string): Ord
   else if (q.liters > MAX_ORDER_LITERS) errors.push('eTooMany');
   const name = c.name.trim();
   if (name.length < 2 || name.length > 60) errors.push('eName');
-  if (!normalizeMoroccanPhone(c.phone)) errors.push('ePhone');
-  if (!getCity(c.cityId)) errors.push('eCity');
+  if (!normalizePhone(c.phone)) errors.push('ePhone');
+  if (!getCity(c.cityId) || (c.cityId === OTHER_CITY && cleanText(c.cityOther).length < 2)) errors.push('eCity');
   const address = c.address.trim();
   if (address.length < 6 || address.length > 200) errors.push('eAddress');
-  if (!isDeliverable(c.day, today, c.cityId) || !SLOTS.includes(c.slot as Slot)) errors.push('eDate');
+  if (!isDeliverable(c.day, today, c.cityId)) errors.push('eDate');
+  if (!SLOTS.includes(c.slot as Slot)) errors.push('eSlot');
   return errors;
 }
 
@@ -92,8 +99,7 @@ export const cleanText = (s: string, multiline = false): string => {
 
 // Message envoyé au vendeur (dans la langue du vendeur). Ne contient que ce que le client a saisi pour sa livraison.
 export function buildOrderMessage(q: Quote, c: Customer, id: string, lang: Lang): string {
-  const city = getCity(c.cityId);
-  const phone = normalizeMoroccanPhone(c.phone);
+  const phone = normalizePhone(c.phone);
   const money = (n: number) => formatMoney(n, lang);
   const day = formatDay(c.day, lang).full;
   const slot = c.slot ? t(lang, SLOT_KEY[c.slot]) : '';
@@ -102,7 +108,7 @@ export function buildOrderMessage(q: Quote, c: Customer, id: string, lang: Lang)
     '',
     `${t(lang, 'name')} : ${cleanText(c.name)}`,
     `${t(lang, 'phone')} : ${phone ? formatLocalPhone(phone) : cleanText(c.phone)}`,
-    `${t(lang, 'city')} : ${city ? pick(city.name, lang) : c.cityId}`,
+    `${t(lang, 'city')} : ${cityLabel(c, lang)}`,
     `${t(lang, 'address')} : ${cleanText(c.address)}`,
     `${t(lang, 'whenQ')} : ${day}${slot ? ` · ${slot}` : ''}`,
     '',
@@ -115,8 +121,8 @@ export function buildOrderMessage(q: Quote, c: Customer, id: string, lang: Lang)
   }
   out.push('', `${t(lang, 'subtotal')} : ${money(q.subtotal)}`);
   if (q.pct > 0) out.push(`${tf(lang, 'volumeDiscount', { pct: q.pct })} : −${money(q.discount)}`);
-  out.push(`${t(lang, 'deliveryFee')} : ${q.deliveryFee === 0 ? t(lang, 'freeLabel') : q.deliveryFee === null ? '—' : money(q.deliveryFee)}`);
-  out.push(`${t(lang, 'total')} (${t(lang, 'payOnDelivery')}) : ${money(q.total)}`);
+  out.push(`${t(lang, 'deliveryFee')} : ${q.deliveryFee === 0 ? t(lang, 'freeLabel') : q.deliveryFee === null ? t(lang, 'feeToConfirm') : money(q.deliveryFee)}`);
+  out.push(`${t(lang, q.deliveryFee === null ? 'totalNoDelivery' : 'total')} (${t(lang, 'payOnDelivery')}) : ${money(q.total)}`);
   const note = cleanText(c.note, true).slice(0, 300);
   if (note) out.push('', `${t(lang, 'note')} :`, note);
   return out.join('\n');

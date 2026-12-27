@@ -46,3 +46,14 @@ describe('relecture de la sauvegarde', () => {
     expect(d.orders.length).toBeLessThanOrEqual(MAX_ORDERS_KEPT);
   });
 });
+
+describe('commandes pas encore envoyées', () => {
+  const order = { id: 'ZT-1', createdAt: '2026-11-01T10:00:00.000Z', lines: [{ oilId: 'saiss-doux', packagingId: 'can5', count: 1 }], liters: 5, total: 500, cityId: 'rabat', day: '2026-11-04' };
+  const read = (extra: object) => normalizeData({ orders: [{ ...order, ...extra }] }, { lang: 'fr' } as never).orders[0];
+  it('une ancienne sauvegarde (sans `sent`) est considérée envoyée', () => expect(read({})).toMatchObject({ sent: true, message: '' }));
+  it('pas envoyée: le message est gardé; sans message on ne peut rien renvoyer; envoyée: le message est effacé', () => {
+    expect(read({ sent: false, message: 'Bonjour' })).toMatchObject({ sent: false, message: 'Bonjour' });
+    expect(read({ sent: false })).toMatchObject({ sent: true });
+    expect(read({ sent: true, message: 'Bonjour' })).toMatchObject({ sent: true, message: '' });
+  });
+});

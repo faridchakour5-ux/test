@@ -9,11 +9,11 @@ import { ChevronIcon } from './Icons';
 import { ZText } from './ZText';
 import { FORM_WIDTH, PAGE_WIDTH } from './layout';
 
-interface Props { children: React.ReactNode; onBack?: () => void; right?: React.ReactNode; footer?: React.ReactNode; keyboard?: boolean; wide?: boolean; testID?: string }
+interface Props { children: React.ReactNode; onBack?: () => void; right?: React.ReactNode; footer?: React.ReactNode; keyboard?: boolean; wide?: boolean; testID?: string; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>> }
 
 // Grand écran: la page reste centrée, à une largeur confortable (`wide`: listes et fiches de produits).
 // Page type: marges généreuses, zones sûres (plein écran d'Android récent), retour discret, pied de page fixe pour l'action principale.
-export function Screen({ children, onBack, right, footer, keyboard, wide, testID }: Props) {
+export function Screen({ children, onBack, right, footer, keyboard, wide, testID, scrollRef }: Props) {
   const { colors } = useTheme();
   const { lang, t } = useLang();
   const insets = useSafeAreaInsets();
@@ -21,6 +21,7 @@ export function Screen({ children, onBack, right, footer, keyboard, wide, testID
   const body = (
     <View style={{ flex: 1, backgroundColor: colors.background }} testID={testID}>
       <ScrollView
+        ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ ...column, paddingTop: insets.top + 12, paddingBottom: 32, gap: 24, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}

@@ -16,15 +16,18 @@ import { rowDirection } from '../i18n/layout';
 import { useTheme } from '../theme/ThemeProvider';
 import { SceneHome } from './SceneHome';
 
-interface Props { cartLiters: number; cartItems: number; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void; onLang: (l: Lang) => void; onNight: (night: boolean) => void }
+interface Props { cartLiters: number; cartItems: number; unsent: boolean; onOrder: () => void; onResume: () => void; onOrders: () => void; onSettings: () => void; onLang: (l: Lang) => void; onNight: (night: boolean) => void }
 
 // Accueil volontairement vide: une marque, une phrase, une seule action.
-export function HomeScreen({ cartLiters, cartItems, onOrder, onResume, onOrders, onSettings, onLang, onNight }: Props) {
+export function HomeScreen({ cartLiters, cartItems, unsent, onOrder, onResume, onOrders, onSettings, onLang, onNight }: Props) {
   const { colors } = useTheme();
   const { lang, t, tf } = useLang();
   const [scene, setScene] = useState(starSceneSupported); // scène animée si l'appareil le permet; sinon l'accueil classique
   const actions = <Actions onOrders={onOrders} onSettings={onSettings} onLang={onLang} onNight={onNight} />;
-  const resume = cartItems > 0 ? <Button testID="resume-order" variant="text" label={cartLiters > 0 ? `${t('yourOrder')} · ${tf('litersShort', { liters: cartLiters })}` : t('yourOrder')} onPress={onResume} /> : null;
+  const resume = <>
+    {unsent ? <Button testID="unsent-order" variant="text" label={t('notSentHome')} onPress={onOrders} /> : null}
+    {cartItems > 0 ? <Button testID="resume-order" variant="text" label={cartLiters > 0 ? `${t('yourOrder')} · ${tf('litersShort', { liters: cartLiters })}` : t('yourOrder')} onPress={onResume} /> : null}
+  </>;
   if (scene) return <SceneHome actions={actions} resume={resume} onOrder={onOrder} onLost={() => setScene(false)} />;
   return (
     <Screen

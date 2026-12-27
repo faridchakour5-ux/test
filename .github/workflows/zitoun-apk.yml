@@ -25,13 +25,13 @@ jobs:
     env:
       EXPO_PUBLIC_SELLER_WHATSAPP: ${{ secrets.ZITOUN_SELLER_WHATSAPP }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: zitoun/package-lock.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -43,7 +43,7 @@ jobs:
         working-directory: zitoun/android
         run: ./gradlew assembleRelease --no-daemon
       - name: Conserver l'APK (3 jours)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zitoun-apk
           path: zitoun/android/app/build/outputs/apk/release/app-release.apk
@@ -56,8 +56,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: zitoun-apk
           path: apk
@@ -72,7 +72,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install pillow
           "$RUNNER_TEMP/v/bin/python" zitoun/scripts/printShots.py captures
           grep -iE "ANR in|FATAL|AndroidRuntime|ReactNativeJS|EXGL|libc *: *Fatal" captures/journal.txt | tail -40 || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: zitoun-captures

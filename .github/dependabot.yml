@@ -7,14 +7,9 @@ updates:
     directory: /zitoun
     schedule:
       interval: monthly
-    open-pull-requests-limit: 2
-    # Expo impose les versions qui vont ensemble: seulement les petites mises à jour, regroupées.
-    ignore:
-      - dependency-name: '*'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
-    groups:
-      petites-mises-a-jour:
-        patterns: ['*']
+    # 0 = pas de mise à jour ordinaire: Expo impose les versions qui vont ensemble (src/dependencies.test.ts refuse les autres).
+    # Les correctifs de SÉCURITÉ, eux, sont proposés quand même.
+    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule:

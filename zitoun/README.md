@@ -58,7 +58,7 @@ La clé d'envoi est protégée: une première machine construit le fichier sans 
 - Validation en deux étapes sur GitHub, Google et WhatsApp: qui prend ces comptes peut détourner les commandes.
 - Le client peut modifier le message (et le total) avant de l'envoyer: comparer avec vos prix et confirmer par message ou appel **avant** de livrer.
 - L'APK d'essai est signé avec une clé publique: ne jamais le donner aux clients.
-- `.github/dependabot.yml` propose chaque mois les petites mises à jour. Activer aussi « Dependabot alerts » (GitHub > Settings > Advanced Security).
+- `.github/dependabot.yml` propose les correctifs de sécurité des bibliothèques (les autres versions sont imposées par Expo). Il faut activer « Dependabot alerts » et « Dependabot security updates » (GitHub > Settings > Advanced Security).
 
 ## Pour publier sur Google Play (plus tard)
 Même chaîne que Kalam (voir `PUBLISHING.md` à la racine): clé d'envoi, workflow, première version à envoyer à la main. Avant la production: politique de confidentialité (l'application ne collecte rien, mais le message WhatsApp contient les informations de livraison du client) et déclaration « Sécurité des données ».

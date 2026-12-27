@@ -442,4 +442,9 @@ describe('corrections de l\'audit', () => {
     expect(normalizePhone('0033612345678')).toBe('+33612345678');
     for (const bad of ['+212 5 12 34 56 78', '00212123', '33612345678']) expect(normalizePhone(bad)).toBeNull();
   });
+  it('emoji coupé en deux: le lien WhatsApp s\'ouvre quand même, les emojis entiers restent', () => {
+    const text = (m: string) => new URL(whatsappUrl('212600000000', m)).searchParams.get('text');
+    expect(text(`Merci ${'😀'.slice(0, 1)}`)).toBe('Merci ');
+    expect(text(`${'😀'.slice(1)}ok 😀`)).toBe('ok 😀');
+  });
 });

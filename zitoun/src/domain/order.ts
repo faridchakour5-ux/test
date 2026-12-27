@@ -128,5 +128,7 @@ export function buildOrderMessage(q: Quote, c: Customer, id: string, lang: Lang)
   return out.join('\n');
 }
 
-export const whatsappUrl = (number: string, message: string): string => `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+// Un emoji coupé en deux (texte tronqué) ferait échouer encodeURIComponent: les moitiés seules sont retirées, les emojis entiers gardés.
+const wholeCharacters = (s: string): string => s.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, (m) => (m.length === 2 ? m : ''));
+export const whatsappUrl = (number: string, message: string): string => `https://wa.me/${number}?text=${encodeURIComponent(wholeCharacters(message))}`;
 
